@@ -15,6 +15,12 @@ module.exports = {
   services: [
     {
       id: 'sites', slug: 'criacao-de-sites', name: 'Sites profissionais', icon: 'window',
+      problem: 'Sem um site próprio, as informações da empresa podem ficar dispersas e difíceis de consultar para quem ainda está conhecendo o negócio.',
+      faq: [
+        ['Que tipo de negócio pode ter um site profissional?', 'Comércios, fabricantes, profissionais autônomos e prestadores de serviços podem organizar sua apresentação e informações de contato em um site adequado ao seu conteúdo.'],
+        ['O que preciso preparar para pedir um orçamento?', 'Conte o que sua empresa oferece, quem atende, quais informações precisam aparecer e se já possui textos, fotos ou referências. O escopo é combinado depois da conversa.'],
+        ['O site pode receber pedidos pelo WhatsApp?', 'Sim. É possível incluir links e chamadas de contato contextualizadas. O conteúdo e os canais são definidos conforme o projeto.']
+      ],
       title: 'Criação de sites em Birigui e Araçatuba | Nexulvi',
       description: 'Criação de sites profissionais em Birigui-SP para empresas de Birigui, Araçatuba e todo o Brasil. Design responsivo, conteúdo claro e contato fácil.',
       short: 'Uma presença à altura do seu negócio. Sites rápidos, responsivos e personalizados para apresentar sua empresa e facilitar novos contatos.',
@@ -31,6 +37,11 @@ module.exports = {
     },
     {
       id: 'landing-pages', slug: 'landing-pages', name: 'Landing pages', icon: 'target',
+      problem: 'Uma campanha pode perder contexto quando o visitante chega a uma página genérica ou precisa procurar sozinho a oferta e o próximo passo.',
+      faq: [
+        ['Quando uma landing page faz sentido?', 'Quando existe uma oferta ou serviço específico que precisa ser explicado com foco e uma ação principal, como iniciar uma conversa ou pedir um orçamento.'],
+        ['A Nexulvi também cria a campanha de anúncios?', 'Anúncios, orçamento de mídia e gestão de campanhas não estão incluídos automaticamente. Essas necessidades são avaliadas e descritas separadamente.']
+      ],
       title: 'Criação de landing pages comerciais | Nexulvi',
       description: 'Landing pages para apresentar serviços, campanhas e ofertas com clareza. A Nexulvi atende Birigui, Araçatuba e todo o Brasil. Converse sobre seu projeto.',
       short: 'Uma oferta, um objetivo. Páginas comerciais para campanhas, serviços e pedidos de orçamento, sem distrações desnecessárias.',
@@ -47,6 +58,11 @@ module.exports = {
     },
     {
       id: 'sistemas', slug: 'desenvolvimento-de-sistemas', name: 'Sistemas personalizados', icon: 'grid',
+      problem: 'Informações espalhadas, controles manuais e etapas repetidas podem dificultar a rotina e tornar o acompanhamento mais trabalhoso.',
+      faq: [
+        ['Preciso ter todas as funcionalidades definidas?', 'Não. A primeira etapa é entender o processo, as pessoas envolvidas e as dificuldades. As funcionalidades são priorizadas e avaliadas durante o planejamento.'],
+        ['Um sistema personalizado pode integrar outras ferramentas?', 'A possibilidade depende de APIs, permissões, limites, custos e condições dos fornecedores envolvidos. A viabilidade é verificada antes de incluir a integração no escopo.']
+      ],
       title: 'Desenvolvimento de sistemas em Birigui | Nexulvi',
       description: 'Sistemas web personalizados para organizar processos empresariais. Desenvolvimento em Birigui-SP, com atendimento a Araçatuba, região e todo o Brasil.',
       short: 'Menos improviso, mais organização. Sistemas web construídos para os processos e as necessidades reais da sua empresa.',
@@ -63,6 +79,11 @@ module.exports = {
     },
     {
       id: 'aplicativos', slug: 'desenvolvimento-de-aplicativos', name: 'Aplicativos', icon: 'phone',
+      problem: 'Uma ideia de aplicativo pode envolver decisões sobre público, funcionalidades, dispositivos, infraestrutura e distribuição antes de qualquer desenvolvimento.',
+      faq: [
+        ['A Nexulvi desenvolve para Android?', 'Sim. O desenvolvimento Android é avaliado conforme as funções e necessidades do projeto.'],
+        ['É possível desenvolver para iOS?', 'A viabilidade para iOS é avaliada conforme os requisitos, tecnologia e infraestrutura disponíveis. Não é prometida antes dessa análise.']
+      ],
       title: 'Desenvolvimento de aplicativos em Birigui | Nexulvi',
       description: 'Planeje seu aplicativo Android com a Nexulvi, em Birigui-SP. Avaliamos funcionalidades, viabilidade e outras plataformas. Atendimento remoto em todo o Brasil.',
       short: 'Da ideia à experiência de uso. Aplicativos Android e outras plataformas avaliadas conforme a viabilidade de cada projeto.',
@@ -79,6 +100,11 @@ module.exports = {
     },
     {
       id: 'automacoes', slug: 'automacoes-e-integracoes', name: 'Automações e integrações', icon: 'flow',
+      problem: 'Repetir os mesmos dados em ferramentas diferentes ou executar tarefas digitais previsíveis pode consumir tempo e aumentar o risco de inconsistências.',
+      faq: [
+        ['Qualquer tarefa pode ser automatizada?', 'Não necessariamente. A automação depende das ferramentas utilizadas, da qualidade dos dados, das permissões e da possibilidade de acompanhar falhas. Algumas decisões devem continuar com revisão humana.'],
+        ['Integrações podem ter custos de terceiros?', 'Sim. APIs, planos, limites e serviços externos podem ter custos próprios. Eles são avaliados e informados antes de fazerem parte de uma proposta.']
+      ],
       title: 'Automações e integrações de software | Nexulvi',
       description: 'Integre ferramentas e reduza tarefas repetitivas com soluções planejadas para seu negócio. Nexulvi em Birigui-SP, atendendo Araçatuba e todo o Brasil.',
       short: 'Suas ferramentas trabalhando juntas. Integrações de software e automações para reduzir tarefas repetitivas no dia a dia.',
@@ -92,6 +118,55 @@ module.exports = {
       ],
       planning: 'Nem toda tarefa deve ser automatizada. A viabilidade depende das ferramentas, do acesso permitido e da qualidade dos dados. Licenças, limites de uso e serviços de terceiros são apresentados antes da contratação.',
       message: 'automações e integrações'
+    }
+  ],
+  segments: [
+    {
+      id: 'calcados', name: 'Calçados e indústria calçadista',
+      need: 'Fabricantes, lojas e marcas podem organizar coleções, apresentar produtos e facilitar pedidos de informação.',
+      possibilities: ['Catálogo digital', 'Páginas para linhas de produtos', 'Contato comercial pelo WhatsApp'],
+      serviceId: 'sites'
+    },
+    {
+      id: 'comercio-local', name: 'Lojas e comércios locais',
+      need: 'Uma presença própria ajuda a explicar o que a loja oferece, onde atende e como o cliente pode conversar.',
+      possibilities: ['Site institucional', 'Catálogo de produtos', 'Informações de atendimento'],
+      serviceId: 'sites'
+    },
+    {
+      id: 'servicos', name: 'Prestadores de serviços',
+      need: 'Profissionais podem apresentar serviços, diferenciais e área atendida em uma página fácil de consultar no celular.',
+      possibilities: ['Site profissional', 'Landing page de serviço', 'Solicitação de orçamento'],
+      serviceId: 'landing-pages'
+    },
+    {
+      id: 'operacoes', name: 'Empresas com processos internos',
+      need: 'Rotinas com informação espalhada ou tarefas repetitivas podem ser avaliadas para sistemas ou integrações.',
+      possibilities: ['Painel administrativo', 'Sistema web sob medida', 'Automação de tarefas'],
+      serviceId: 'sistemas'
+    }
+  ],
+  articles: [
+    {
+      slug: 'quanto-custa-criar-um-site',
+      title: 'Quanto custa criar um site profissional? | Nexulvi',
+      description: 'Entenda o que influencia o orçamento de um site profissional e quais informações ajudam a solicitar uma proposta clara.',
+      serviceId: 'sites',
+      searchIntent: 'Entender os fatores que definem o escopo e o orçamento de um site.'
+    },
+    {
+      slug: 'site-ou-instagram',
+      title: 'Site ou Instagram: o que sua empresa precisa? | Nexulvi',
+      description: 'Veja como site e Instagram cumprem papéis diferentes e como escolher uma presença digital adequada ao seu negócio.',
+      serviceId: 'sites',
+      searchIntent: 'Comparar site próprio e rede social como canais de presença digital.'
+    },
+    {
+      slug: 'dominio-e-hospedagem',
+      title: 'Domínio e hospedagem: entenda a diferença | Nexulvi',
+      description: 'Saiba o que são domínio e hospedagem, como se relacionam e quais responsabilidades considerar ao publicar um site.',
+      serviceId: 'sites',
+      searchIntent: 'Compreender domínio, hospedagem e responsabilidades de publicação.'
     }
   ],
   // Descrições, identidades e status do catálogo original permanecem em aplicativos.html.
@@ -120,6 +195,7 @@ module.exports = {
       caseDisclosure: 'Projeto para cliente, divulgado com autorização. A imagem mostra o site real; não representa métricas de tráfego ou vendas.',
       authorized: true,
       image: 'assets/amanda-petsitter-preview.webp',
+      mobileImage: 'assets/amanda-petsitter-mobile-preview.webp',
       imageAlt: 'Captura real do site Amanda Pet Sitter, apresentando serviços de cuidado para pets em Birigui e Araçatuba.'
     }
   ]

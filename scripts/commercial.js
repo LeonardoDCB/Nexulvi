@@ -19,14 +19,14 @@ const contactUrl = (service) => {
 const cta = (label = 'Solicitar um orçamento', service, className = 'button button-primary', placement = 'content') =>
   `<a class="${className}" href="${escape(contactUrl(service))}" data-track="quote_click" data-service="${service?.id || 'geral'}" data-placement="${placement}" data-channel="${config.whatsapp ? 'whatsapp' : 'email'}">${escape(label)}<span aria-hidden="true">↗</span></a>`;
 const brand = `<a class="brand" href="./" aria-label="Nexulvi — início"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>NEXULVI</span></a>`;
-const nav = `<a href="servicos.html">Serviços</a><a href="./#portfolio">Projetos</a><a href="./#products">Nossos apps</a><a href="sobre.html">O estúdio</a><a href="contato.html">Contato</a>`;
+const nav = `<a href="servicos.html">Serviços</a><a href="./#portfolio">Projetos</a><a href="conteudos.html">Conteúdos</a><a href="./#products">Nossos apps</a><a href="sobre.html">O estúdio</a><a href="contato.html">Contato</a>`;
 const header = `<a class="skip-link" href="#main-content">Pular para o conteúdo</a><header class="site-header sales-header" id="top">${brand}<nav class="desktop-nav" aria-label="Navegação principal">${nav}</nav><div class="header-tools">${cta('Vamos conversar', null, 'button button-primary header-cta', 'header')}<button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ativar modo escuro" aria-pressed="false"><span aria-hidden="true">◐</span></button><button class="menu-button" id="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span></button></div><nav class="mobile-nav" id="mobile-nav" aria-label="Navegação móvel" hidden inert>${nav}</nav></header>`;
 function footer() {
   return `<footer class="site-footer page-shell sales-footer">
     <div class="footer-columns">
       <div>${brand}<p>Desenvolvimento digital com intenção.<br>Sites, sistemas e aplicativos para empresas.</p><p>${escape(config.city)} — ${escape(config.region)}, ${escape(config.country)}.<br>Atendimento local e remoto em todo o Brasil.</p></div>
       <div><h2>O que fazemos</h2>${config.services.map((s) => `<a href="${s.slug}.html">${escape(s.name)}</a>`).join('')}</div>
-      <div><h2>Explore</h2><a href="./#portfolio">Portfólio e projetos</a><a href="aplicativos.html">Aplicativos próprios</a><a href="sobre.html">Sobre a Nexulvi</a><a href="contato.html">Contato</a><a href="privacidade.html">Privacidade do site</a></div>
+      <div><h2>Explore</h2><a href="./#portfolio">Portfólio e projetos</a><a href="conteudos.html">Conteúdos para empresas</a><a href="aplicativos.html">Aplicativos próprios</a><a href="sobre.html">Sobre a Nexulvi</a><a href="contato.html">Contato</a><a href="privacidade.html">Privacidade do site</a></div>
       <div><h2>Vamos conversar</h2><a class="email-link" href="mailto:${escape(config.email)}">${escape(config.email)}</a>
         ${config.whatsapp ? `<a href="${escape(contactUrl())}">WhatsApp ↗</a>` : '<p>Orçamentos por e-mail.<br>Conte sua ideia para começar.</p>'}
         ${config.social.map((link) => `<a href="${escape(link)}" rel="noopener noreferrer">Rede oficial ↗</a>`).join('')}
@@ -45,6 +45,8 @@ function head(title, description, file = '', extraSchema = []) {
       areaServed: config.areas, ...(config.whatsapp ? { telephone: `+${config.whatsapp}` } : {}),
       ...(config.social.length ? { sameAs: config.social } : {}) },
     { '@type': 'WebSite', '@id': url('#website'), name: config.name, url: url(), inLanguage: 'pt-BR', publisher: { '@id': url('#organization') } },
+    { '@type': 'WebPage', '@id': url(`${file}#webpage`), name: title, description, url: url(file),
+      inLanguage: 'pt-BR', isPartOf: { '@id': url('#website') }, publisher: { '@id': url('#organization') } },
     ...extraSchema
   ];
   if (file) graph.push({ '@type': 'BreadcrumbList', itemListElement: [
@@ -70,6 +72,17 @@ const paths = {
 function services() {
   return `<div class="services-grid">${config.services.map((s, i) => `<article class="service-card${i === 0 ? ' service-featured' : ''}"><div class="service-card-top"><svg width="32" height="32" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[s.icon]}</svg><span>0${i + 1}</span></div><h3><a href="${s.slug}.html" data-track="service_click" data-service="${s.id}">${escape(s.name)}</a></h3><p>${escape(s.short)}</p><div class="service-actions"><a href="${s.slug}.html" class="text-link">Conhecer solução <span aria-hidden="true">↗</span></a>${cta('Pedir orçamento', s, 'service-contact', 'service-card')}</div></article>`).join('')}<div class="service-card service-question"><span class="asterisk" aria-hidden="true">✳</span><h3>Ainda não sabe<br>qual caminho seguir?</h3><p>Não precisa saber o nome da solução. Comece contando sua necessidade.</p><a class="text-link" href="contato.html">Vamos descobrir juntos <span aria-hidden="true">↗</span></a></div></div>`;
 }
+function segments() {
+  return `<section class="market-section" id="segmentos" aria-labelledby="market-title"><div class="page-shell section-space">
+    <div class="section-heading"><div><p class="eyebrow">03 / NEGÓCIOS DA REGIÃO</p><h2 id="market-title">Tecnologia que entende<br><em>o contexto do negócio.</em></h2></div><p class="section-lead">Cada segmento tem sua rotina. Estes são exemplos de necessidades que podemos avaliar — não uma lista de clientes atendidos.</p></div>
+    <div class="market-list">${config.segments.map((segment, index) => {
+      const service = config.services.find((entry) => entry.id === segment.serviceId);
+      if (!service) throw new Error(`Serviço relacionado ao segmento ausente: ${segment.id}`);
+      return `<article class="market-item"><span class="market-index">0${index + 1}</span><div class="market-copy"><h3>${escape(segment.name)}</h3><p>${escape(segment.need)}</p><ul>${segment.possibilities.map((item) => `<li>${escape(item)}</li>`).join('')}</ul></div><div class="market-action"><a href="${service.slug}.html" data-track="service_click" data-service="${service.id}">Ver possibilidade <span aria-hidden="true">↗</span></a>${cta('Conversar', service, 'market-contact', 'segment')}</div></article>`;
+    }).join('')}</div>
+    <p class="market-note">A primeira conversa serve para entender seu cenário e avaliar se uma solução digital é adequada.</p>
+  </div></section>`;
+}
 function heroProof() {
   const project = config.portfolio.find((item) => item.authorized && item.image);
   if (!project) return `<div class="hero-proof-placeholder" aria-hidden="true">Sites feitos para necessidades reais.</div>`;
@@ -77,7 +90,7 @@ function heroProof() {
 }
 function portfolio() {
   return config.portfolio.filter((project) => project.authorized).map((project, index) =>
-    `<section class="proof-section" id="${index === 0 ? 'portfolio' : `projeto-${index + 1}`}" aria-labelledby="proof-title-${index + 1}"><div class="page-shell proof-grid"><div><p class="eyebrow">${escape(project.client || 'PROJETO AUTORIZADO')} · ${escape(project.type.toUpperCase())}</p><h2 id="proof-title-${index + 1}">${escape(project.caseTitle || 'Um projeto real, pensado para')} <em>${escape(project.caseEmphasis || 'dar o próximo passo.')}</em></h2></div><div class="proof-copy"><p>${escape(project.caseIntro || project.description)}</p>${project.caseHighlights?.length ? `<ul>${project.caseHighlights.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>` : ''}<p class="proof-disclosure">${escape(project.caseDisclosure || 'Projeto divulgado com autorização. Não representa métricas ou resultados não verificados.')}</p><div class="proof-actions"><a class="text-link" href="${escape(project.url)}" data-track="project_click" data-project="${escape(project.name)}" rel="noopener noreferrer">Visitar ${escape(project.name)} ↗</a><a class="text-link" href="#servicos">Quero conversar sobre um site <span aria-hidden="true">↓</span></a></div></div></div></section>`
+      `<section class="proof-section" id="${index === 0 ? 'portfolio' : `projeto-${index + 1}`}" aria-labelledby="proof-title-${index + 1}"><div class="page-shell proof-grid"><div><p class="eyebrow">${escape(project.client || 'PROJETO AUTORIZADO')} · ${escape(project.type.toUpperCase())}</p><h2 id="proof-title-${index + 1}">${escape(project.caseTitle || 'Um projeto real, pensado para')} <em>${escape(project.caseEmphasis || 'dar o próximo passo.')}</em></h2></div><div class="proof-copy"><p>${escape(project.caseIntro || project.description)}</p>${project.caseHighlights?.length ? `<ul>${project.caseHighlights.map((item) => `<li>${escape(item)}</li>`).join('')}</ul>` : ''}<p class="proof-disclosure">${escape(project.caseDisclosure || 'Projeto divulgado com autorização. Não representa métricas ou resultados não verificados.')}</p><div class="proof-actions"><a class="text-link" href="case-amanda-pet-sitter.html">Ver estudo de caso ↗</a><a class="text-link" href="${escape(project.url)}" data-track="project_click" data-project="${escape(project.name)}" rel="noopener noreferrer">Visitar ${escape(project.name)} ↗</a><a class="text-link" href="#servicos">Quero conversar sobre um site <span aria-hidden="true">↓</span></a></div></div></div></section>`
   ).join('');
 }
 const faq = [
@@ -108,12 +121,128 @@ function appCards(root) {
 function page(title, description, file, heading, intro, content, schema = []) {
   return `<!doctype html><html lang="pt-BR" data-theme="light"><head>${head(title, description, file, schema)}</head><body class="commercial">${header}<main id="main-content" tabindex="-1"><section class="page-shell inner-hero"><nav class="breadcrumbs" aria-label="Caminho de navegação"><a href="./">Início</a><span aria-hidden="true">/</span><span aria-current="page">${escape(title.split(' | ')[0])}</span></nav><p class="eyebrow">NEXULVI / BIRIGUI — SP / BRASIL</p><h1>${heading}</h1><p class="inner-lead">${intro}</p></section>${content}${finalCta()}</main>${footer()}</body></html>`;
 }
+function servicePageContent(service) {
+  const related = config.services.filter((other) => other.id !== service.id);
+  return `<section class="page-shell detail-content"><div class="detail-summary"><div><p class="eyebrow">O DESAFIO</p><h2>Quando esta solução faz sentido</h2><p>${escape(service.problem)}</p><h2>Para quem é indicada</h2><p>${escape(service.audience)}</p></div><aside><p class="eyebrow">SEU PRÓXIMO PASSO</p><h2>Conte o que você precisa.</h2>${cta(undefined, service)}<p class="channel-note">Contato por ${config.whatsapp ? 'WhatsApp' : 'e-mail'}.</p></aside></div>${service.id === 'sites' ? siteFormats() : ''}<h2>O que podemos construir juntos</h2><div class="values-grid">${service.deliverables.map(([heading, body], index) => `<article><span class="value-index">0${index + 1}</span><h3>${escape(heading)}</h3><p>${escape(body)}</p></article>`).join('')}</div><div class="planning-note"><h2>Possibilidades e planejamento</h2><p>${escape(service.planning)}</p><p>Base em ${escape(config.city)}-${escape(config.region)}. Atendimento a ${escape(config.areas.join(', '))}.</p><a class="text-link" href="./#processo">Conheça as etapas de contratação ↗</a></div><section class="service-faq" aria-labelledby="service-faq-title"><h2 id="service-faq-title">Perguntas sobre ${escape(service.name.toLowerCase())}</h2>${service.faq.map(([question, answer]) => `<details><summary>${escape(question)}</summary><p>${escape(answer)}</p></details>`).join('')}</section><h2>Outras soluções para sua empresa</h2><nav class="related-services" aria-label="Serviços relacionados">${related.map((other) => `<a href="${other.slug}.html">${escape(other.name)} ↗</a>`).join('')}</nav></section>`;
+}
+function casePage(project) {
+  const siteService = config.services.find((service) => service.id === 'sites');
+  if (!project.authorized || !project.image || !project.mobileImage || !siteService) throw new Error('O estudo de caso exige autorização e imagens reais de desktop e mobile.');
+  const title = `Site para Amanda Pet Sitter — estudo de caso | Nexulvi`;
+  const description = 'Conheça o site desenvolvido para Amanda Pet Sitter: apresentação dos serviços, áreas atendidas e contato, com experiência adaptável a desktop e celular.';
+  const articleSchema = {
+    '@type': 'Article',
+    headline: title.replace(/ \| Nexulvi$/, ''),
+    description,
+    image: url(project.image),
+    mainEntityOfPage: url('case-amanda-pet-sitter.html'),
+    inLanguage: 'pt-BR',
+    publisher: { '@id': url('#organization') }
+  };
+  return page(title, description, 'case-amanda-pet-sitter.html',
+    'Um site claro para apresentar o cuidado da <em>Amanda Pet Sitter.</em>', project.caseIntro,
+    `<section class="page-shell case-study detail-content"><p class="eyebrow">PROJETO PARA CLIENTE · DIVULGADO COM AUTORIZAÇÃO</p><div class="case-shots"><figure class="case-shot case-shot-desktop"><img src="${escape(project.image)}" width="1000" height="625" alt="${escape(project.imageAlt)}" fetchpriority="high"><figcaption>Visualização real do site em desktop.</figcaption></figure><figure class="case-shot case-shot-mobile"><img src="${escape(project.mobileImage)}" width="390" height="844" alt="Captura real da versão móvel do site Amanda Pet Sitter." loading="lazy" decoding="async"><figcaption>Captura real em tela de celular.</figcaption></figure></div><div class="case-copy"><div><h2>Contexto e necessidade</h2><p>O site precisava explicar os serviços de pet sitter, a área de atendimento e como solicitar informações sem depender de uma conversa para descobrir o básico.</p><h2>Solução desenvolvida</h2><p>${escape(project.caseIntro)}</p><ul>${project.caseHighlights.map((item) => `<li>${escape(item)}</li>`).join('')}</ul><h2>Experiência responsiva</h2><p>O conteúdo e os caminhos de contato podem ser consultados em computador e celular. As capturas acima mostram o site publicado em cada formato.</p></div><aside><p class="eyebrow">PROJETO REAL</p><h2>${escape(project.name)}</h2><p>${escape(project.description)}</p><p class="proof-disclosure">${escape(project.caseDisclosure)}</p><a class="text-link" href="${escape(project.url)}" data-track="project_click" data-project="${escape(project.name)}" rel="noopener noreferrer">Visitar o site publicado ↗</a><div class="case-cta">${cta('Quero conversar sobre um site', siteService, 'button button-primary', 'case-study')}</div></div></section>`, [articleSchema]);
+}
+const articleContent = {
+  'quanto-custa-criar-um-site': {
+    intro: 'A pergunta é importante, mas não existe um valor único que sirva para todo projeto. O orçamento depende do que o site precisa explicar, das páginas, dos recursos e de quem fornece os materiais.',
+    sections: [
+      ['Comece pelo objetivo e pelo escopo', [
+        'Um site para apresentar uma empresa e abrir um canal de contato tem necessidades diferentes de um catálogo com muitas categorias ou de uma área com acesso restrito. Antes de falar em orçamento, descreva o que o visitante precisa encontrar e fazer.',
+        'Defina quem é o público, quais serviços ou produtos merecem destaque, em quais cidades a empresa atende e qual ação deve ser fácil: ligar, pedir informações, solicitar uma proposta ou consultar um catálogo.'
+      ]],
+      ['Páginas, conteúdo e recursos mudam o trabalho', [
+        'A quantidade e a complexidade das páginas influenciam planejamento, design, desenvolvimento e revisão. Textos, fotografias, ilustrações, formulários, busca, idiomas e integrações também podem alterar o escopo.',
+        'Por exemplo, uma empresa que precisa apresentar três serviços pode começar com uma estrutura simples. Uma loja que deseja organizar coleções e muitas informações de produto pode precisar de um catálogo mais elaborado. São cenários diferentes, não pacotes com preço presumido.'
+      ]],
+      ['Separe desenvolvimento de custos recorrentes', [
+        'Domínio, hospedagem, e-mail profissional, ferramentas externas e manutenção podem gerar cobranças próprias. A proposta deve esclarecer quem contrata e administra cada conta, o que está incluído e quais itens são recorrentes.',
+        'Esses valores variam conforme o fornecedor e a configuração escolhida. Compare as condições vigentes quando for contratar; não trate custos de terceiros como se fossem parte automática do desenvolvimento.'
+      ]],
+      ['O que ajuda a receber uma proposta clara', [
+        'Compartilhe uma descrição do negócio, o público, os serviços prioritários, os canais de contato, referências visuais e os materiais que já possui. Se ainda não souber exatamente a solução, explique o problema que quer resolver.',
+        'Peça que a proposta identifique entregáveis, conteúdo necessário, funcionalidades, revisões, responsabilidades, custos de terceiros e o que fica fora do escopo. Prazo e condições só podem ser definidos depois de entender o projeto.'
+      ]],
+      ['O próximo passo', [
+        'Não é necessário preparar um documento técnico. Uma conversa objetiva ajuda a esclarecer prioridades e decidir se faz sentido começar por um site de uma página, um site institucional ou outra alternativa.',
+        'Conheça como a Nexulvi organiza a <a href="criacao-de-sites.html">criação de sites profissionais</a> e quais informações ajudam a planejar o trabalho.'
+      ]]
+    ]
+  },
+  'site-ou-instagram': {
+    intro: 'Site e Instagram cumprem papéis diferentes. Para muitos pequenos negócios, a pergunta mais útil não é qual canal abandonar, mas que informação cada um deve oferecer a quem está conhecendo a empresa.',
+    sections: [
+      ['O que a rede social faz bem', [
+        'Uma rede social facilita publicar novidades, mostrar bastidores e conversar com pessoas que já acompanham o perfil. É um canal de atualização frequente e pode ajudar a manter a marca presente na rotina do público.',
+        'O formato e as regras pertencem à plataforma. Alcance, recursos e organização podem mudar, então o perfil não substitui todos os meios de apresentar informações estáveis do negócio.'
+      ]],
+      ['O que um site próprio organiza', [
+        'Um site permite estruturar páginas com serviços, áreas atendidas, perguntas frequentes, informações institucionais e caminhos de contato. O visitante pode encontrar esse conteúdo mesmo sem percorrer publicações em ordem cronológica.',
+        'O site também pode reunir links importantes e direcionar a pessoa para o canal adequado. Ter um domínio próprio significa manter um endereço da marca; a hospedagem e a manutenção ainda precisam ser planejadas.'
+      ]],
+      ['Como os dois canais podem trabalhar juntos', [
+        'Uma loja de calçados, por exemplo, pode usar redes sociais para mostrar novidades e levar o público a um catálogo organizado no site. Um prestador de serviços pode publicar dicas e direcionar para uma página que explica atendimento, escopo e como solicitar orçamento.',
+        'Esses exemplos descrevem possibilidades, não projetos já realizados pela Nexulvi. O formato ideal depende do conteúdo disponível, da rotina de atualização e de como os clientes procuram informações.'
+      ]],
+      ['Quando começar por cada canal', [
+        'Se o principal desafio é publicar atualizações frequentes, mantenha o perfil social ativo. Se as pessoas precisam entender serviços, comparar opções ou localizar informações essenciais, um site pode dar mais estrutura a essa apresentação.',
+        'Não é necessário construir uma plataforma complexa para ter uma presença útil. Uma página bem organizada e compatível com celular pode ser um primeiro passo, desde que represente o negócio com clareza.'
+      ]],
+      ['Escolha com base na necessidade', [
+        'Liste as dúvidas que os clientes fazem, as informações que se perdem e o caminho que alguém percorre até falar com a empresa. Isso ajuda a escolher o que deve estar no site e o que continua funcionando nas redes.',
+        'Veja as opções de <a href="criacao-de-sites.html">site profissional para empresas</a> e converse sobre como manter uma presença própria complementar aos seus canais atuais.'
+      ]]
+    ]
+  },
+  'dominio-e-hospedagem': {
+    intro: 'Domínio e hospedagem são partes diferentes da publicação de um site. Entender a função de cada uma ajuda a manter o controle das contas e a prever responsabilidades ao colocar um projeto no ar.',
+    sections: [
+      ['Domínio é o endereço', [
+        'O domínio é o nome usado para chegar ao site, como o endereço que uma pessoa digita ou abre em um link. O registro normalmente é renovado periodicamente por meio de um provedor, conforme as regras e condições vigentes.',
+        'Escolha um endereço que represente o negócio, seja fácil de comunicar e possa permanecer sob titularidade da empresa. A disponibilidade de um nome precisa ser consultada no momento do registro.'
+      ]],
+      ['Hospedagem disponibiliza os arquivos', [
+        'A hospedagem é o serviço ou a infraestrutura que entrega os arquivos do site aos visitantes. Há diferentes opções para sites estáticos e aplicações com servidor; os recursos, limites, suporte e custos não são iguais.',
+        'O projeto atual da Nexulvi usa páginas estáticas no GitHub Pages. Isso descreve a hospedagem deste site, não determina onde todo cliente deve hospedar seu projeto. A escolha deve considerar requisitos, orçamento, suporte e uso comercial permitido.'
+      ]],
+      ['Como domínio e hospedagem se conectam', [
+        'Configurações de DNS indicam para qual serviço o endereço deve apontar. Depois, é necessário configurar HTTPS e verificar se a versão escolhida do domínio — com ou sem www — funciona de forma consistente.',
+        'Essa configuração acontece no provedor do domínio e na hospedagem. Um apontamento incorreto pode deixar o endereço indisponível ou exibir avisos de segurança; siga as instruções atuais dos fornecedores envolvidos.'
+      ]],
+      ['Quem deve controlar as contas', [
+        'Sempre que possível, a empresa deve manter acesso e titularidade do domínio e das contas que paga. O desenvolvedor pode receber permissões necessárias para configurar o projeto sem se tornar proprietário dos ativos do cliente.',
+        'Combine quem renova o domínio, administra DNS, publica atualizações, mantém cópias de segurança e responde quando um serviço externo muda as condições. Registre custos recorrentes e responsabilidades no escopo.'
+      ]],
+      ['Uma lista rápida antes de publicar', [
+        'Confirme quem é titular do domínio, quais serviços serão contratados, quais cobranças podem ocorrer, como será configurado o HTTPS e quem terá acesso administrativo. Verifique também se o fornecedor permite o uso pretendido.',
+        'Se estiver planejando um site, veja a página de <a href="criacao-de-sites.html">criação de sites</a> e leve essas perguntas para a conversa de orçamento.'
+      ]]
+    ]
+  }
+};
+function articlePage(article) {
+  const data = articleContent[article.slug];
+  const service = config.services.find((entry) => entry.id === article.serviceId);
+  if (!data || !service) throw new Error(`Conteúdo ou serviço editorial ausente: ${article.slug}`);
+  const sections = data.sections.map(([heading, paragraphs], index) =>
+    `<section id="parte-${index + 1}"><h2>${escape(heading)}</h2>${paragraphs.map((paragraph) => `<p>${paragraph}</p>`).join('')}</section>`).join('');
+  const toc = data.sections.map(([heading], index) => `<li><a href="#parte-${index + 1}">${escape(heading)}</a></li>`).join('');
+  const schema = { '@type': 'Article', headline: article.title.replace(/ \| Nexulvi$/, ''), description: article.description,
+    mainEntityOfPage: url(`${article.slug}.html`), inLanguage: 'pt-BR', publisher: { '@id': url('#organization') } };
+  return page(article.title, article.description, `${article.slug}.html`, escape(article.title.replace(/ \| Nexulvi$/, '')), escape(data.intro),
+    `<article class="page-shell editorial-article"><nav class="editorial-toc" aria-label="Neste artigo"><h2>Neste artigo</h2><ol>${toc}</ol></nav><div class="editorial-body">${sections}<aside class="editorial-cta"><p class="eyebrow">VAMOS PLANEJAR O PRÓXIMO PASSO</p><h2>Quer conversar sobre o seu projeto?</h2><p>Conte seu objetivo e tire dúvidas com a Nexulvi. O escopo e as condições são definidos depois de entender a necessidade.</p>${cta('Conversar sobre meu projeto', service, 'button button-primary', `article-${article.slug}`)}</aside><p class="editorial-related"><a href="${service.slug}.html">Conheça o serviço de ${escape(service.name.toLowerCase())} ↗</a> · <a href="conteudos.html">Ver outros conteúdos ↗</a></p></div></article>`,
+    [schema]);
+}
+function articlesIndex() {
+  return page('Conteúdos para empresas e negócios locais | Nexulvi', 'Guias práticos para planejar sites, presença digital e publicação de projetos. Conteúdos da Nexulvi, estúdio em Birigui-SP.', 'conteudos.html', 'Ideias claras para<br><em>decisões digitais.</em>', 'Guias práticos para empresários e profissionais que estão planejando uma presença digital ou uma solução de software.',
+    `<section class="page-shell editorial-index" aria-labelledby="editorial-index-title"><p class="eyebrow">GUIAS PARA PLANEJAR</p><h2 id="editorial-index-title">Comece pela pergunta certa.</h2><div class="editorial-index-list">${config.articles.map((article, index) => `<article><span class="market-index">0${index + 1}</span><div><p class="eyebrow">${escape(article.searchIntent)}</p><h3><a href="${article.slug}.html">${escape(article.title.replace(/ \| Nexulvi$/, ''))} ↗</a></h3><p>${escape(article.description)}</p></div></article>`).join('')}</div><a class="text-link" href="contato.html">Converse sobre seu projeto ↗</a></section>`);
+}
 function generate(output, root) {
   const write = (file, html) => fs.writeFileSync(path.join(output, file), html);
   const blocks = {
     HEAD: head('Criação de Sites em Birigui e Araçatuba | Nexulvi', 'Sites profissionais para empresas e prestadores de serviços. Base em Birigui-SP, atendimento em Araçatuba e em todo o Brasil. Converse com a Nexulvi.'),
-    HEADER: header, HERO_CTA: cta(config.whatsapp ? 'Pedir orçamento pelo WhatsApp' : 'Pedir orçamento', config.services.find((service) => service.id === 'sites'), 'button button-primary', 'hero'),
-    HERO_PROOF: heroProof(), SERVICES: services(), PORTFOLIO: portfolio(), APPS: appCards(root),
+    HEADER: header, HERO_CTA: cta(config.whatsapp ? 'Solicitar orçamento' : 'Solicitar orçamento', config.services.find((service) => service.id === 'sites'), 'button button-primary', 'hero'),
+    HERO_PROOF: heroProof(), SERVICES: services(), PORTFOLIO: portfolio(), SEGMENTS: segments(), APPS: appCards(root),
     FAQ: faq.map(([q, a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join(''),
     FINAL_CTA: finalCta(), FOOTER: footer()
   };
@@ -131,10 +260,17 @@ function generate(output, root) {
   const generated = ['index.html'];
   for (const s of config.services) {
     const file = `${s.slug}.html`;
-    write(file, page(s.title, s.description, file, escape(s.headline), escape(s.intro),
-      `<section class="page-shell detail-content"><div class="detail-summary"><div><h2>Para quem faz sentido</h2><p>${escape(s.audience)}</p></div><aside><p class="eyebrow">SEU PRÓXIMO PASSO</p><h2>Conte o que você precisa.</h2>${cta(undefined, s)}<p class="channel-note">Contato por ${config.whatsapp ? 'WhatsApp' : 'e-mail'}.</p></aside></div>${s.id === 'sites' ? siteFormats() : ''}<h2>O que podemos construir juntos</h2><div class="values-grid">${s.deliverables.map(([h, p], i) => `<article><span class="value-index">0${i + 1}</span><h3>${escape(h)}</h3><p>${escape(p)}</p></article>`).join('')}</div><div class="planning-note"><h2>Antes de começar</h2><p>${escape(s.planning)}</p><p>Base em ${escape(config.city)}-${escape(config.region)}. Atendimento a ${escape(config.areas.join(', '))}.</p><a class="text-link" href="./#processo">Conheça as etapas de contratação ↗</a></div><h2>Outras soluções para sua empresa</h2><nav class="related-services" aria-label="Serviços relacionados">${config.services.filter((other) => other.id !== s.id).map((other) => `<a href="${other.slug}.html">${escape(other.name)} ↗</a>`).join('')}</nav></section>`,
+    write(file, page(s.title, s.description, file, escape(s.headline), escape(s.intro), servicePageContent(s),
       [{ '@type': 'Service', name: s.name, serviceType: s.name, description: s.short, url: url(file), provider: { '@id': url('#organization') }, areaServed: config.areas }]));
     generated.push(file);
+  }
+  write('case-amanda-pet-sitter.html', casePage(config.portfolio.find((project) => project.name === 'Amanda Pet Sitter')));
+  generated.push('case-amanda-pet-sitter.html');
+  write('conteudos.html', articlesIndex());
+  generated.push('conteudos.html');
+  for (const article of config.articles) {
+    write(`${article.slug}.html`, articlePage(article));
+    generated.push(`${article.slug}.html`);
   }
   const extra = {
     'servicos.html': page('Serviços de desenvolvimento digital | Nexulvi', 'Sites, landing pages, sistemas, aplicativos e automações. Conheça as soluções da Nexulvi de Birigui-SP, com atendimento local e nacional.', 'servicos.html', 'Seu desafio.<br><em>A solução certa.</em>', 'Do site institucional ao sistema personalizado, a tecnologia precisa fazer sentido para a sua empresa.', `<section class="page-shell detail-content">${services()}</section>`),

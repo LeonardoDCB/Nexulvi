@@ -87,3 +87,33 @@ npx --no-install lighthouse http://127.0.0.1:4173/Nexulvi/ --quiet --chrome-flag
 - Confirmar redes oficiais e, se desejado, o token público do Search Console.
 - Política institucional deve ser revisada pelo responsável antes da publicação, especialmente quando a operação/analytics mudar. As políticas existentes dos apps não foram reescritas nem declaradas juridicamente validadas.
 - A instalação inicial das ferramentas foi interrompida por falta temporária de espaço; a instalação posterior e os testes foram concluídos.
+
+## Validação incremental — evolução comercial, 2026-11-25
+
+- `npm run build`: concluído com as rotas editoriais e o estudo de caso.
+- `npm test`: 11 testes aprovados; inclui existência e unicidade das rotas no sitemap, canonical correspondente, exclusão da 404 `noindex`, artigos editoriais e JSON-LD `Article` do case.
+- `npm run test:browser`: passou em 14 combinações de largura/tema e 22 páginas; inclui case, índice editorial e três artigos, conteúdo sem JavaScript, FAQ, idiomas, 404 e checagens axe configuradas pelo teste.
+- Uma execução inicial do novo teste de schema falhou como esperado porque o case ainda não tinha `Article`; após acrescentá-lo, a suíte completa passou.
+- O Node disponível nesta máquina foi reportado como `v22.18.0`, abaixo do `>=22.19` declarado pelo projeto. Os comandos acima executaram, mas a validação deve ser repetida no CI/Node suportado.
+- Não houve verificação de Search Console, publicação, alteração de DNS nem validação do schema nos serviços públicos do Google.
+
+Procedimentos manuais pendentes e limitações do subdiretório estão em [`SEO_LOCAL.md`](SEO_LOCAL.md) e [`MIGRACAO_DOMINIO.md`](MIGRACAO_DOMINIO.md).
+
+## Fechamento integrado — 2026-11-25
+
+- `npm ci`: concluído; 0 vulnerabilidades reportadas. O npm emitiu avisos de engine: Node instalado `v22.18.0`, enquanto o projeto e Lighthouse requerem `>=22.19`.
+- `npm run build`: concluído em `dist/`.
+- `npm test`: 11/11 aprovados após a última mudança de UI.
+- Preview local em `http://127.0.0.1:4173/Nexulvi/` respondeu HTTP 200; `npm run test:browser`: aprovado, 14 combinações (320, 375, 390, 768, 1024, 1440 e 1920 px × claro/escuro), 22 páginas e verificações de conteúdo sem JavaScript.
+- As capturas de hero nos sete tamanhos e dois temas foram inspecionadas visualmente. Capturas mobile do case e do conteúdo editorial também foram conferidas; o CTA fixo foi removido das páginas editoriais para não cobrir o sumário/lista. O browser test verifica essa regra em `conteudos.html` e nos três artigos.
+- Lighthouse não foi executado: o Node disponível está abaixo do requisito declarado por Lighthouse 13.6.0. Nenhuma pontuação nova é atribuída.
+- `git diff --check`: sem erros de whitespace; Git apenas avisou sobre conversão LF/CRLF nos arquivos modificados.
+- A simulação `SITE_URL=https://nexulvi.test/` com `BUILD_OUTPUT=test-results/domain-fixture` também concluiu build e 11/11 testes sem mudar a URL de produção.
+- Nenhuma publicação, merge, envio, alteração de DNS ou verificação externa foi realizada.
+
+## Cobertura de acessibilidade ampliada — 2026-11-25
+
+- `npm run test:browser`: passou; 14 combinações de viewport/tema na home e 22 páginas verificadas.
+- Movimento reduzido é confirmado no navegador: `prefers-reduced-motion` ativo, `scroll-behavior: auto`, transição `0s` e animação `none`.
+- Menu móvel operado por teclado: Enter e Espaço abrem, Escape fecha e devolve foco; Tab chega aos links e Enter navega.
+- axe executado no índice editorial e nos três artigos, em tema claro e escuro: **8 verificações, 0 violações**. `test-results/browser-report.json` mantém os resultados separados em `editorialResults`.

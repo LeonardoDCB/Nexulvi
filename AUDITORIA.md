@@ -59,7 +59,14 @@ As três políticas de produto, links e variantes traduzidas permanecem. O build
 
 `https://amandapetsitter.com` foi consultado: o conteúdo público descreve serviços de pet sitter em Birigui e Araçatuba. O responsável confirmou a autoria da Nexulvi e autorizou a divulgação do projeto para cliente. A captura publicada é do site real. Nenhum telefone do site da cliente foi usado como contato da Nexulvi.
 
-## Referências consultadas
+## Evolução comercial e SEO local
+
+- O sitemap reúne os caminhos devolvidos pelo gerador comercial e as variantes localizadas; case e artigos entram uma vez. A 404 tem `noindex` e fica fora da lista.
+- Artigos e o estudo de caso recebem `Article`; serviços recebem `Service`; as páginas mantêm `WebPage`, `Organization`, `WebSite` e breadcrumbs de acordo com o conteúdo.
+- A URL de produção continua no GitHub Pages em subcaminho. `SEO_LOCAL.md` documenta a submissão manual do sitemap e recomendações locais sem afirmar verificação, indexação ou elegibilidade no Perfil da Empresa do Google.
+- `MIGRACAO_DOMINIO.md` descreve uma simulação isolada e etapas futuras; não foram realizadas alterações de DNS, domínio personalizado, Search Console ou publicação.
+
+### Referências consultadas
 
 - Google Search Essentials: https://developers.google.com/search/docs/essentials
 - Organization: https://developers.google.com/search/docs/appearance/structured-data/organization
@@ -67,3 +74,6 @@ As três políticas de produto, links e variantes traduzidas permanecem. O build
 - Migração de URLs: https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes
 - Domínio do Pages: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site
 - Context7: APIs de esbuild e Playwright, execução do Lighthouse.
+- Sitemap e práticas de indexação: https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
+- Dados estruturados: https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data e https://schema.org/Article
+- Elegibilidade do Perfil da Empresa: https://support.google.com/business/answer/3038177?hl=pt-BR

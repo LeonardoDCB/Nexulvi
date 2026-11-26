@@ -79,7 +79,7 @@ $env:BROWSER_CHANNEL = 'chrome'
 npm run test:browser
 ```
 
-O teste usa as cinco larguras solicitadas, temas claro/escuro, axe, erros de execução e recursos da home, além de rotas de serviços e produtos, idioma, menu, foco, FAQ, persistência do tema, sitemap e 404. As capturas e o relatório ficam em `test-results/`, ignorado pelo Git. Acessibilidade automatizada não substitui avaliação humana com tecnologias assistivas.
+O teste usa sete larguras, temas claro/escuro, axe, erros de execução e recursos da home, além de rotas de serviços, produtos e conteúdo editorial. Verifica movimento reduzido, menu por Enter/Espaço/Escape e axe nas páginas editoriais em ambos os temas, além de idioma, foco, FAQ, persistência, sitemap e 404. As capturas e o relatório ficam em `test-results/`, ignorado pelo Git. Acessibilidade automatizada não substitui avaliação humana com tecnologias assistivas.
 
 A arte de compartilhamento é própria, com fonte de sistema, em `assets/social-card.svg`. O PNG de 1200×630 está versionado; não é preciso abrir navegador no build. Para reexportá-lo:
 
@@ -109,6 +109,7 @@ O deploy é disparado automaticamente por push em `main`, após os testes do wor
 - O sitemap de produção é **`dist/sitemap.xml`**. Os arquivos históricos de sitemap/robots na raiz não são a fonte da configuração de produção.
 - **`/Nexulvi/robots.txt` não controla crawlers.** Robôs consultam `https://leonardodcb.github.io/robots.txt`, fora do escopo deste repositório. Se você controla o site raiz da conta, pode publicar ali a indicação do sitemap. Caso contrário, envie `https://leonardodcb.github.io/Nexulvi/sitemap.xml` diretamente ao Search Console.
 - O Pages controla compressão, cache e cabeçalhos HTTP; `.htaccess` e regras de servidor não são soluções aplicáveis. O preview usa `no-store` deliberadamente, não simula cache/compressão da hospedagem.
+- Para passos manuais de presença local e Search Console, consulte [`SEO_LOCAL.md`](SEO_LOCAL.md). Para eventual troca autorizada de endereço, consulte [`MIGRACAO_DOMINIO.md`](MIGRACAO_DOMINIO.md); não altere DNS nem publique uma fixture de teste.
 
 ## Domínio próprio, futuramente
 

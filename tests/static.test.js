@@ -12,7 +12,7 @@ const allFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((
 
 test('artefato estático completo, metadados e canonicals', () => {
   const titles = new Set();
-  for (const name of ['index.html', 'servicos.html', 'sobre.html', 'contato.html', 'privacidade.html', ...config.services.map((s) => `${s.slug}.html`)]) {
+  for (const name of ['index.html', 'servicos.html', 'sobre.html', 'contato.html', 'privacidade.html', 'case-amanda-pet-sitter.html', ...config.services.map((s) => `${s.slug}.html`)]) {
     const html = read(name);
     assert.match(html, /<html lang="pt-BR"/);
     assert.equal((html.match(/<h1\b/g) || []).length, 1, name);
@@ -83,6 +83,16 @@ test('sitemap só lista páginas existentes e indexáveis', () => {
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
   assert.equal(new Set(urls).size, urls.length);
   assert.ok(urls.includes(siteUrl));
+  const commercialRoutes = [
+    'case-amanda-pet-sitter.html',
+    'conteudos.html',
+    ...config.articles.map((article) => `${article.slug}.html`)
+  ];
+  for (const route of commercialRoutes) {
+    const canonical = new URL(route, siteUrl).href;
+    assert.equal(urls.filter((entry) => entry === canonical).length, 1, `${route} deve aparecer uma vez no sitemap.`);
+    assert.equal(read(route).match(/<link rel="canonical" href="([^"]+)"/)?.[1], canonical);
+  }
   for (const entry of urls) {
     assert.ok(entry.startsWith(siteUrl));
     const file = entry.slice(siteUrl.length) || 'index.html';
@@ -90,6 +100,18 @@ test('sitemap só lista páginas existentes e indexáveis', () => {
     assert.ok(!html.includes('content="noindex"'));
   }
   assert.match(read('404.html'), /content="noindex"/);
+});
+
+test('estudo de caso usa schema Article com URL canônica e imagem autorizada', () => {
+  const html = read('case-amanda-pet-sitter.html');
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map((match) => JSON.parse(match[1])['@graph']).flat();
+  const article = graphs.find((entry) => entry['@type'] === 'Article');
+  assert.ok(article, 'O estudo de caso é conteúdo editorial e deve ser descrito como Article.');
+  assert.equal(article.mainEntityOfPage, canonical);
+  assert.equal(article.image, new URL('assets/amanda-petsitter-preview.webp', siteUrl).href);
+  assert.equal(article.publisher['@id'], new URL('#organization', siteUrl).href);
 });
 
 test('contato real, mensagens contextuais e autorização de portfólio', () => {
@@ -103,7 +125,7 @@ test('contato real, mensagens contextuais e autorização de portfólio', () => 
   assert.match(home, /assets\/amanda-petsitter-preview\.webp/);
   assert.match(home, /Projeto para cliente/);
   assert.match(home, /href="https:\/\/amandapetsitter\.com"/);
-  assert.match(home, /Seu trabalho merece ser encontrado/);
+  assert.match(home, /Criação de sites profissionais em/);
   assert.match(home, /data-service="sites"/);
   assert.ok(!home.includes('studio-canvas'), 'A ilustração conceitual antiga não deve substituir o projeto real.');
   assert.match(sites, /Site de uma página/);
@@ -123,6 +145,80 @@ test('contato real, mensagens contextuais e autorização de portfólio', () => 
     assert.ok(!home.includes(project.url));
   }
   assert.ok(!/<script[^>]+src="https?:/.test(home), 'Scripts externos não foram autorizados.');
+});
+
+test('configuração comercial descreve artigos/segmentos e páginas incluem WebPage estruturada', () => {
+  assert.equal(config.siteUrl, 'https://leonardodcb.github.io/Nexulvi/');
+  assert.ok(config.whatsapp, 'O canal comercial existente deve continuar centralizado.');
+  assert.deepEqual(config.articles.map((article) => article.slug), [
+    'quanto-custa-criar-um-site',
+    'site-ou-instagram',
+    'dominio-e-hospedagem'
+  ]);
+  assert.ok(config.articles.every((article) => article.title && article.description && article.serviceId));
+  assert.ok(config.segments.some((segment) => /calçad/i.test(segment.name)));
+  assert.ok(config.segments.some((segment) => /loja|comércio/i.test(segment.name)));
+
+  for (const file of ['index.html', 'criacao-de-sites.html']) {
+    const html = read(file);
+    const graphs = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map((match) => JSON.parse(match[1])['@graph']).flat();
+    assert.ok(graphs.some((entry) => entry['@type'] === 'WebPage'), `${file} deve identificar a página atual.`);
+  }
+});
+
+test('home comunica criação de sites localmente e apresenta segmentos sem alegações de atendimento', () => {
+  const home = read('index.html');
+  const heading = (home.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] || '').replace(/<[^>]+>/g, '');
+  assert.match(heading, /Criação de sites profissionais em Birigui e região/i);
+  assert.match(home, /Solicitar orçamento/i);
+  const portfolio = home.indexOf('id="portfolio"');
+  const services = home.indexOf('id="servicos"');
+  const needs = home.indexOf('id="necessidades"');
+  const segments = home.indexOf('id="segmentos"');
+  const about = home.indexOf('id="sobre"');
+  assert.ok(portfolio >= 0 && portfolio < services && services < needs && needs < segments && segments < about,
+    'A prova, serviços, benefícios, segmentos e diferenciais devem seguir uma ordem comercial clara.');
+  assert.match(home, /Calçados e indústria calçadista/);
+  assert.match(home, /Fabricantes, lojas e marcas podem organizar coleções/);
+  assert.match(home, /href="criacao-de-sites\.html"/);
+  assert.ok(!/já atendemos|clientes de calçados/i.test(home), 'Possibilidades de atendimento não podem parecer cases existentes.');
+});
+
+test('estudo de caso Amanda usa somente ativos autorizados e serviços têm FAQ específico', () => {
+  const project = config.portfolio.find((entry) => entry.name === 'Amanda Pet Sitter');
+  assert.ok(project?.authorized);
+  assert.equal(project.mobileImage, 'assets/amanda-petsitter-mobile-preview.webp');
+  const casePage = read('case-amanda-pet-sitter.html');
+  assert.match(read('index.html'), /href="case-amanda-pet-sitter\.html"/);
+  assert.match(casePage, /Amanda Pet Sitter/);
+  assert.match(casePage, /Projeto para cliente, divulgado com autorização/);
+  assert.match(casePage, /assets\/amanda-petsitter-preview\.webp/);
+  assert.match(casePage, /assets\/amanda-petsitter-mobile-preview\.webp/);
+  assert.match(casePage, /https:\/\/amandapetsitter\.com/);
+  assert.doesNotMatch(casePage, /\b\d+(?:%| vendas| visitas)\b/i);
+
+  for (const service of config.services) {
+    assert.ok(service.problem);
+    assert.ok(Array.isArray(service.faq) && service.faq.length >= 2, `${service.id} precisa de FAQ própria.`);
+    assert.match(read(`${service.slug}.html`), /class="service-faq"/, service.id);
+  }
+});
+
+test('artigos editoriais são completos, indexáveis, ligados a serviços e legíveis sem JavaScript', () => {
+  for (const article of config.articles) {
+    const html = read(`${article.slug}.html`);
+    assert.match(html, new RegExp(`<title>${article.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</title>`));
+    assert.match(html, /class="[^"]*\beditorial-article\b/);
+    assert.ok((html.match(/<p>/g) || []).length >= 9, `${article.slug} precisa explicar a decisão em profundidade.`);
+    assert.match(html, /class="editorial-toc"/);
+    assert.match(html, /class="button button-primary"/);
+    assert.ok(html.includes(`${config.services.find((service) => service.id === article.serviceId).slug}.html`));
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'];
+    assert.ok(graph.some((entry) => entry['@type'] === 'Article'));
+  }
+  const index = read('conteudos.html');
+  for (const article of config.articles) assert.ok(index.includes(`${article.slug}.html`));
 });
 
 test('WhatsApp configurado gera mensagens específicas, sem gravar número em artefatos', () => {
