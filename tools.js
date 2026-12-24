@@ -65,22 +65,117 @@
     [...documentXml.childNodes].forEach((node) => visit(node, 0));
     return lines.join('\n');
   }
+  const compareInput = workspace.querySelector('#tool-compare-input');
+  const compareLabel = workspace.querySelector('#tool-compare-label');
+  const textAction = workspace.querySelector('#text-action');
+  const devAction = workspace.querySelector('#dev-action');
+  const devDirection = workspace.querySelector('#dev-direction');
+  const devDirectionLabel = workspace.querySelector('#dev-direction-label');
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const encoder = new TextEncoder();
+  const initialAction = new URLSearchParams(location.search).get('acao');
+  const actions = ['accent', 'slug', 'compare', 'url', 'base64', 'uuid', 'timestamp', 'html'];
+  if (textAction && actions.includes(initialAction)) textAction.value = initialAction;
+  if (devAction && actions.includes(initialAction)) devAction.value = initialAction;
+  function updateOptions() {
+    if (compareInput && textAction) {
+      const visible = textAction.value === 'compare';
+      compareInput.hidden = !visible;
+      compareLabel.hidden = !visible;
+    }
+    if (devAction) {
+      const mode = devAction.value === 'timestamp' ? 'unit' : 'direction';
+      if (devDirection.dataset.mode !== mode) {
+        devDirection.innerHTML = mode === 'unit' ? '<option value="auto">Detectar pela grandeza</option><option value="seconds">Segundos</option><option value="milliseconds">Milissegundos</option>' : '<option value="encode">Codificar</option><option value="decode">Decodificar</option>';
+        devDirection.dataset.mode = mode;
+      }
+      const needsDirection = ['url', 'base64', 'timestamp'].includes(devAction.value);
+      devDirectionLabel.firstChild.textContent = mode === 'unit' ? 'Unidade do timestamp numérico' : 'Operação';
+      devDirection.hidden = !needsDirection;
+      devDirectionLabel.hidden = !needsDirection;
+      input.disabled = devAction.value === 'uuid';
+      input.placeholder = devAction.value === 'uuid' ? 'Clique em Processar para gerar um UUID v4.' : '';
+    }
+  }
+  textAction?.addEventListener('change', updateOptions);
+  devAction?.addEventListener('change', updateOptions);
+  updateOptions();
+  function compareLines(left, right) {
+    const oldLines = left.split(/\r?\n/);
+    const newLines = right.split(/\r?\n/);
+    if (oldLines.length * newLines.length > 250000) throw new Error('A compara\u00e7\u00e3o aceita at\u00e9 250 mil pares de linhas. Divida textos maiores em partes.');
+    const table = Array.from({ length: oldLines.length + 1 }, () => new Uint16Array(newLines.length + 1));
+    for (let i = oldLines.length - 1; i >= 0; i -= 1) for (let j = newLines.length - 1; j >= 0; j -= 1) {
+      table[i][j] = oldLines[i] === newLines[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
+    }
+    const result = []; let i = 0; let j = 0;
+    while (i < oldLines.length || j < newLines.length) {
+      if (i < oldLines.length && j < newLines.length && oldLines[i] === newLines[j]) { result.push(`  ${oldLines[i]}`); i += 1; j += 1; }
+      else if (j < newLines.length && (i === oldLines.length || table[i][j + 1] >= table[i + 1][j])) { result.push(`+ ${newLines[j]}`); j += 1; }
+      else { result.push(`- ${oldLines[i]}`); i += 1; }
+    }
+    return result.join('\n');
+  }
+  function encodeBase64(text) {
+    const bytes = encoder.encode(text); let binary = '';
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    return btoa(binary);
+  }
+  function decodeBase64(text) {
+    const clean = text.replace(/\s/g, '');
+    if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(clean)) throw new Error('Base64 inv\u00e1lido. Confira os caracteres e o preenchimento.');
+    const binary = atob(clean);
+    return decoder.decode(Uint8Array.from(binary, (character) => character.charCodeAt(0)));
+  }
   function process() {
     const source = input.value;
-    if (!source.trim()) throw new Error('Cole ou digite um conteúdo para começar.');
     const kind = workspace.dataset.tool;
     if (kind === 'text') {
-      const action = document.querySelector('#text-action').value;
+      const action = textAction.value;
       const lines = source.split(/\r?\n/);
       const words = source.trim() ? source.trim().split(/\s+/u).length : 0;
-      if (action === 'stats') return `Caracteres (com espaços): ${source.length}\nCaracteres (sem espaços): ${source.replace(/\s/gu, '').length}\nPalavras: ${words}\nLinhas: ${lines.length}\n\n${source}`;
+      if (!source.trim() && action !== 'stats') throw new Error('Cole ou digite um conte\u00fado para come\u00e7ar.');
+      if (action === 'stats') return `Caracteres (com espa\u00e7os): ${source.length}\nCaracteres (sem espa\u00e7os): ${source.replace(/\s/gu, '').length}\nPalavras: ${words}\nLinhas: ${lines.length}\n\n${source}`;
       if (action === 'trim') return lines.map((line) => line.trim()).join('\n');
       if (action === 'remove-empty') return lines.filter((line) => line.trim()).join('\n');
       if (action === 'unique') return [...new Set(lines)].join('\n');
       if (action === 'sort') return [...lines].sort((a, b) => a.localeCompare(b, 'pt-BR')).join('\n');
       if (action === 'upper') return source.toLocaleUpperCase('pt-BR');
       if (action === 'lower') return source.toLocaleLowerCase('pt-BR');
+      if (action === 'accent') return source.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (action === 'slug') return source.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      if (action === 'compare') {
+        if (!compareInput.value.trim()) throw new Error('Informe o segundo texto para comparar.');
+        return compareLines(source, compareInput.value);
+      }
     }
+    if (kind === 'dev') {
+      const action = devAction.value;
+      if (action === 'uuid') {
+        if (crypto.randomUUID) return crypto.randomUUID();
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        bytes[6] = (bytes[6] & 0x0f) | 0x40; bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+        return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+      }
+      if (!source) throw new Error('Digite um conte\u00fado para come\u00e7ar.');
+      if (action === 'url') return devDirection.value === 'encode' ? encodeURIComponent(source) : decodeURIComponent(source);
+      if (action === 'base64') return devDirection.value === 'encode' ? encodeBase64(source) : decodeBase64(source);
+      if (action === 'html') return source.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+      if (action === 'timestamp') {
+        if (/^-?\d+(?:\.\d+)?$/.test(source.trim())) {
+          const timestamp = Number(source.trim());
+          const milliseconds = devDirection.value === 'seconds' ? timestamp * 1000 : devDirection.value === 'milliseconds' ? timestamp : Math.abs(timestamp) < 1e12 ? timestamp * 1000 : timestamp;
+          const date = new Date(milliseconds);
+          if (!Number.isFinite(date.getTime())) throw new Error('Timestamp fora do intervalo aceito.');
+          return `UTC: ${date.toISOString()}\nUnix (segundos): ${Math.floor(date.getTime() / 1000)}\nUnix (milissegundos): ${date.getTime()}`;
+        }
+        const milliseconds = Date.parse(source);
+        if (!Number.isFinite(milliseconds)) throw new Error('Informe um timestamp Unix ou uma data reconhecida, como 2026-12-24T12:00:00Z.');
+        return `Unix (segundos): ${Math.floor(milliseconds / 1000)}\nUnix (milissegundos): ${milliseconds}\nUTC: ${new Date(milliseconds).toISOString()}`;
+      }
+    }
+    if (!source.trim()) throw new Error('Cole ou digite um conte\u00fado para come\u00e7ar.');
     if (kind === 'json') {
       const value = JSON.parse(source);
       outputExtension = 'json';
@@ -90,7 +185,7 @@
     if (kind === 'csv-json') {
       const direction = document.querySelector('#csv-direction').value;
       const delimiterChoice = document.querySelector('#csv-delimiter').value;
-      const selected = delimiterChoice === '\\t' ? '\t' : delimiterChoice;
+      const selected = delimiterChoice === '\t' ? '\t' : delimiterChoice;
       const headersEnabled = document.querySelector('#csv-headers').checked;
       outputExtension = direction === 'csv-json' ? 'json' : 'csv';
       if (direction === 'csv-json') {
@@ -132,7 +227,9 @@
       downloadButton.disabled = true;
     }
   });
-  input.addEventListener('input', () => { output.value = ''; status.textContent = ''; copyButton.disabled = true; downloadButton.disabled = true; });
+  const clearResult = () => { output.value = ''; status.textContent = ''; copyButton.disabled = true; downloadButton.disabled = true; };
+  input.addEventListener('input', clearResult);
+  compareInput?.addEventListener('input', clearResult);
   copyButton.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(output.value); status.textContent = 'Resultado copiado.'; }
     catch { status.textContent = 'Não foi possível copiar automaticamente. Selecione e copie o resultado.'; }
