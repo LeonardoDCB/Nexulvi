@@ -19,7 +19,9 @@
   "dependencies": {
     "js-yaml": "4.3.3",
     "jspdf": "4.2.1",
+    "mammoth": "1.13.1",
     "pdfjs-dist": "6.5.438",
-    "qrcode-generator": "2.0.4"
+    "qrcode-generator": "2.0.4",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   }
 }

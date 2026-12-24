@@ -122,6 +122,21 @@ test('ferramentas PDF são publicadas com limites, privacidade e dependências l
   assert.match(read('ferramentas.html'), /PDF pesquisável para texto/);
 });
 
+test('ferramentas de planilhas e DOCX usam dependências locais e declaram limites', () => {
+  const build = fs.readFileSync(path.join(root, 'scripts/build.js'), 'utf8');
+  const commercial = fs.readFileSync(path.join(root, 'scripts/commercial.js'), 'utf8');
+  assert.match(build, /scripts\/spreadsheet\.js/);
+  assert.match(build, /scripts\/docx-convert\.js/);
+  assert.match(commercial, /data-spreadsheet-tool/);
+  assert.match(commercial, /data-docx-tool/);
+  assert.match(commercial, /100 colunas/);
+  assert.match(commercial, /OCR/);
+  assert.match(commercial, /planilhas\.html/);
+  assert.match(commercial, /docx-para-texto\.html/);
+  assert.equal(require('../node_modules/xlsx/package.json').version, '0.20.3');
+  assert.equal(require('../node_modules/mammoth/package.json').version, '1.13.1');
+});
+
 test('estudo de caso usa schema Article com URL canônica e imagem autorizada', () => {
   const html = read('case-amanda-pet-sitter.html');
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];

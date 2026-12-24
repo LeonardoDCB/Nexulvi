@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const config = require('../site.config');
 const { jsPDF } = require('jspdf');
+const XLSX = require('xlsx');
+const JSZip = require('jszip');
 const base = process.env.TEST_URL || `http://127.0.0.1:4173${new URL(config.siteUrl).pathname}`;
 const artifacts = path.resolve(__dirname, '../test-results');
 
@@ -73,7 +75,7 @@ const artifacts = path.resolve(__dirname, '../test-results');
     const secondaryContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await secondaryContext.newPage();
     await page.goto(new URL('ferramentas.html', base).href);
-    assert.equal(await page.locator('.tool-card:visible').count(), 23, 'O catálogo deve incluir as ferramentas de PDF e imagem funcionais.');
+    assert.equal(await page.locator('.tool-card:visible').count(), 25, 'O catálogo deve incluir as ferramentas de PDF, imagem, planilha e documento.');
     await page.locator('#tool-search').fill('VALIDAR');
     assert.equal(await page.locator('.tool-card:visible').count(), 3, 'A busca deve ignorar maiúsculas e localizar JSON, XML e YAML.');
     await page.locator('[data-tool-filter="Texto"]').click();
@@ -83,11 +85,22 @@ const artifacts = path.resolve(__dirname, '../test-results');
     assert.equal(await page.locator('.tool-card:visible').count(), 1, 'A busca deve ignorar caixa e encontrar sinônimos.');
     await page.locator('[data-tool-filter="all"]').click();
     await page.locator('#tool-search').fill('');
-    assert.equal(await page.locator('.tool-card:visible').count(), 23, 'Limpar os filtros deve restaurar o catálogo.');
+    assert.equal(await page.locator('.tool-card:visible').count(), 25, 'Limpar os filtros deve restaurar o catálogo.');
     await page.locator('[data-tool-filter="Imagens"]').click();
     assert.equal(await page.locator('.tool-card:visible').count(), 4, 'O filtro Imagens deve mostrar as quatro ferramentas novas.');
     assert.equal((await page.locator('.tool-card:visible a').allTextContents()).some((item) => item.includes('favicon')), true);
     await page.locator('[data-tool-filter="all"]').click();
+    await page.goto(new URL('csv-json.html', base).href);
+    await page.locator('#csv-delimiter').selectOption(';');
+    await page.locator('#tool-input').fill('nome;observação\n"Ana; Maria";"disse ""oi"""');
+    await page.locator('[data-tool-run]').click();
+    assert.match(await page.locator('#tool-output').inputValue(), /Ana; Maria/);
+    assert.match(await page.locator('#tool-output').inputValue(), /disse \\"oi\\"/);
+    await page.locator('#csv-direction').selectOption('json-csv');
+    await page.locator('#tool-input').fill('[{"nome":"Ana; Maria","observação":"disse \\"oi\\""}]');
+    await page.locator('[data-tool-run]').click();
+    assert.match(await page.locator('#tool-output').inputValue(), /"Ana; Maria"/);
+    assert.match(await page.locator('#tool-output').inputValue(), /"disse ""oi"""/);
     await page.goto(new URL('utilidades-de-texto.html?acao=accent', base).href);
     await page.locator('#tool-input').fill('Ação, pão e coração!');
     await page.locator('[data-tool-run]').click();
@@ -154,6 +167,40 @@ const artifacts = path.resolve(__dirname, '../test-results');
     assert.equal(await page.locator('#tool-output').inputValue(), '100 cm = 1.00 m');
     await page.locator('#unit-kind').selectOption('temperature'); await page.locator('#unit-value').fill('32'); await page.locator('#unit-from').selectOption('°F'); await page.locator('#unit-to').selectOption('°C'); await page.locator('[data-tool-run]').click();
     assert.equal(await page.locator('#tool-output').inputValue(), '32 °F = 0.00 °C');
+    await page.goto(new URL('planilhas.html', base).href);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([['Nome','Valor'],['Bia','2'],['Ana','1'],['Ana','1']]), 'Dados');
+    const workbookBytes = XLSX.write(workbook, { bookType: 'xlsx', type: 'buffer' });
+    await page.locator('#sheet-file').setInputFiles({ name: 'dados.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: workbookBytes });
+    await page.locator('#sheet-clean').check();
+    await page.locator('#sheet-sort').selectOption('0');
+    await page.locator('#sheet-format').selectOption('csv');
+    await page.locator('#sheet-run').click();
+    await page.waitForFunction(() => document.querySelector('.tool-status').textContent.length > 0);
+    assert.match(await page.locator('#sheet-output').inputValue(), /Nome;Valor/, await page.locator('.tool-status').innerText());
+    assert.equal((await page.locator('#sheet-output').inputValue()).match(/Ana/g).length, 1);
+    await page.locator('#sheet-file').setInputFiles({ name: 'dados.xlsm', mimeType: 'application/vnd.ms-excel.sheet.macroEnabled.12', buffer: workbookBytes });
+    await page.locator('#sheet-run').click();
+    assert.match(await page.locator('.tool-status').innerText(), /Formato não aceito/);
+
+    const docxZip = new JSZip();
+    docxZip.file('[Content_Types].xml', '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+    docxZip.file('_rels/.rels', '<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+    docxZip.file('word/document.xml', '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Nexulvi documento local</w:t></w:r></w:p></w:body></w:document>');
+    const docxBytes = await docxZip.generateAsync({ type: 'nodebuffer' });
+    await page.goto(new URL('docx-para-texto.html', base).href);
+    await page.locator('#docx-file').setInputFiles({ name: 'amostra.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: docxBytes });
+    await page.locator('#docx-run').click();
+    await page.waitForFunction(() => document.querySelector('#docx-output').value.includes('Nexulvi documento local'));
+    assert.match(await page.locator('.tool-status').innerText(), /3 palavras/);
+    await page.locator('#docx-format').selectOption('html');
+    await page.locator('#docx-run').click();
+    await page.waitForFunction(() => document.querySelector('#docx-output').value.includes('<p>'));
+    await page.locator('#docx-file').setInputFiles({ name: 'invalido.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from('não é um docx') });
+    await page.locator('#docx-run').click();
+    await page.waitForFunction(() => document.querySelector('.tool-status').textContent.length > 0);
+    assert.match(await page.locator('.tool-status').innerText(), /não foi possível|zip|docx/i);
+
     const transparentPng = Buffer.from(await page.evaluate(() => {
       const canvas = document.createElement('canvas'); canvas.width = 4; canvas.height = 2;
       const ctx = canvas.getContext('2d'); ctx.fillStyle = 'rgba(255, 0, 0, 0.5)'; ctx.fillRect(0, 0, 2, 2);
@@ -225,7 +272,7 @@ const artifacts = path.resolve(__dirname, '../test-results');
     assert.match(await page.locator('#pdf-status').textContent(), /assinatura do arquivo não é válida/);
 
     const pages = ['ferramentas.html', 'imagens.html', 'texto-para-pdf.html', 'pdf-para-texto.html', 'servicos.html', 'sobre.html', 'contato.html', 'privacidade.html', 'aplicativos.html', 'case-amanda-pet-sitter.html', 'conteudos.html', ...config.articles.map((article) => `${article.slug}.html`), ...config.services.map((s) => `${s.slug}.html`), ...config.apps.map((a) => `${a.id}.html`), 'en-US/index.html', 'en-US/alongae.html', 'utilidades-de-texto.html', 'utilidades-dev.html', 'json-formatar.html', 'xml-formatar.html', 'csv-json.html'];
-    const editorialPages = ['texto-para-pdf.html', 'pdf-para-texto.html', 'conteudos.html', ...config.articles.map((article) => `${article.slug}.html`)];
+    const editorialPages = ['conteudos.html', ...config.articles.map((article) => `${article.slug}.html`)];
     for (const file of pages) {
       const errors = [];
       const listener = (error) => errors.push(error.message);
@@ -254,7 +301,7 @@ const artifacts = path.resolve(__dirname, '../test-results');
         assert.equal(await page.locator('.case-shot img').count(), 2);
         for (const image of await page.locator('.case-shot img').all()) await image.evaluate((element) => element.decode());
       }
-      if (file === 'aplicativos.html' || config.apps.some((app) => file === `${app.id}.html`)) {
+      if (['aplicativos.html', 'planilhas.html', 'docx-para-texto.html'].includes(file) || config.apps.some((app) => file === `${app.id}.html`)) {
         const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         if (audit.violations.length) failures.push({ file, violations: audit.violations });
       }
