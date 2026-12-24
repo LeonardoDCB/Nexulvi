@@ -5,6 +5,102 @@ const qrcode = require('qrcode-generator');
 (() => {
   const workspace = document.querySelector('[data-tool]');
   if (!workspace) return;
+  if (workspace.dataset.tool === 'image') {
+    const fileInput = workspace.querySelector('#image-file');
+    const status = workspace.querySelector('.tool-status');
+    const output = workspace.querySelector('#tool-output');
+    const download = workspace.querySelector('[data-tool-download]');
+    const copy = workspace.querySelector('[data-tool-copy]');
+    const action = workspace.querySelector('#image-action');
+    const initialAction = new URLSearchParams(location.search).get('acao');
+    if (['redimensionar', 'comprimir', 'converter', 'favicon'].includes(initialAction)) action.value = initialAction;
+    let resultBlob = null;
+    let resultName = '';
+    let sourceUrl = '';
+    function reset() {
+      output.value = ''; status.textContent = ''; resultBlob = null;
+      download.disabled = true; copy.disabled = true;
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      sourceUrl = '';
+    }
+    function asIco(png) {
+      return png.arrayBuffer().then((buffer) => {
+        const payload = new Uint8Array(buffer);
+        const ico = new Uint8Array(22 + payload.length);
+        const view = new DataView(ico.buffer);
+        view.setUint16(0, 0, true); view.setUint16(2, 1, true); view.setUint16(4, 1, true);
+        ico[6] = 32; ico[7] = 32; ico[8] = 0; ico[9] = 0;
+        view.setUint16(10, 1, true); view.setUint16(12, 32, true);
+        view.setUint32(14, payload.length, true); view.setUint32(18, 22, true);
+        ico.set(payload, 22);
+        return new Blob([ico], { type: 'image/x-icon' });
+      });
+    }
+    async function processImage() {
+      reset();
+      const file = fileInput.files?.[0];
+      if (!file) throw new Error('Escolha um arquivo de imagem para começar.');
+      if (file.size > 20 * 1024 * 1024) throw new Error('O arquivo excede o limite de 20 MB.');
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('Formato não aceito. Escolha PNG, JPG ou WebP.');
+      if (!('createImageBitmap' in window)) throw new Error('Este navegador não oferece suporte à leitura local necessária para imagens.');
+      const bitmap = await createImageBitmap(file);
+      try {
+        const { width: originalWidth, height: originalHeight } = bitmap;
+        if (!originalWidth || !originalHeight || originalWidth > 8192 || originalHeight > 8192 || originalWidth * originalHeight > 40_000_000) {
+          throw new Error('A imagem excede 8.192 px por lado ou 40 megapixels.');
+        }
+        const mode = action.value;
+        const maxWidth = Number(workspace.querySelector('#image-width').value);
+        const maxHeight = Number(workspace.querySelector('#image-height').value);
+        if (!Number.isInteger(maxWidth) || !Number.isInteger(maxHeight) || maxWidth < 1 || maxHeight < 1 || maxWidth > 8192 || maxHeight > 8192) throw new Error('Informe largura e altura inteiras entre 1 e 8.192 px.');
+        const qualityValue = Number(workspace.querySelector('#image-quality').value);
+        if (!Number.isInteger(qualityValue) || qualityValue < 10 || qualityValue > 100) throw new Error('A qualidade deve ser um número inteiro entre 10 e 100.');
+        let width = originalWidth; let height = originalHeight;
+        if (mode === 'favicon') { width = 32; height = 32; }
+        else if (mode === 'redimensionar') {
+          if (workspace.querySelector('#image-keep-ratio').checked) {
+            const scale = Math.min(maxWidth / width, maxHeight / height);
+            width = Math.max(1, Math.round(width * scale)); height = Math.max(1, Math.round(height * scale));
+          } else { width = maxWidth; height = maxHeight; }
+        }
+        if (width * height > 40_000_000) throw new Error('As dimensões de saída excedem 40 megapixels.');
+        const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+        const context = canvas.getContext('2d', { alpha: true });
+        if (!context) throw new Error('Não foi possível preparar a imagem neste navegador.');
+        const format = mode === 'favicon' ? 'image/png' : workspace.querySelector('#image-format').value;
+        if (format === 'image/jpeg') { context.fillStyle = workspace.querySelector('#image-background').value; context.fillRect(0, 0, width, height); }
+        context.drawImage(bitmap, 0, 0, width, height);
+        const quality = qualityValue / 100;
+        let blob = await new Promise((resolve) => canvas.toBlob(resolve, format, quality));
+        if (!blob) throw new Error('Este navegador não conseguiu exportar o formato escolhido.');
+        if (blob.type !== format) throw new Error('Este navegador não oferece suporte ao formato de saída escolhido.');
+        if (mode === 'favicon') blob = await asIco(blob);
+        resultBlob = blob;
+        const extension = mode === 'favicon' ? 'ico' : ({ 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' })[format];
+        resultName = `nexulvi-imagem.${extension}`;
+        sourceUrl = URL.createObjectURL(blob);
+        const saved = (file.size - blob.size) / file.size * 100;
+        output.value = mode === 'favicon'
+          ? `Favicon ICO pronto (32 × 32 px)\nArquivo: ${blob.size.toLocaleString('pt-BR')} bytes`
+          : `${width} × ${height} px · ${format === 'image/jpeg' ? 'JPG' : format.replace('image/', '').toUpperCase()}\nOriginal: ${file.size.toLocaleString('pt-BR')} bytes\nSaída: ${blob.size.toLocaleString('pt-BR')} bytes\n${saved >= 0 ? `Redução: ${saved.toFixed(1)}%` : `Aumento: ${Math.abs(saved).toFixed(1)}%`}\nMetadados de origem removidos.`;
+        download.disabled = false; copy.disabled = true;
+        status.textContent = 'Pronto. A imagem foi processada apenas neste dispositivo.';
+      } finally { bitmap.close(); }
+    }
+    workspace.querySelector('[data-tool-run]').addEventListener('click', () => {
+      processImage().catch((error) => { reset(); status.textContent = error.message || 'Não foi possível processar a imagem.'; });
+    });
+    fileInput.addEventListener('change', reset);
+    action.addEventListener('change', () => { const favicon = action.value === 'favicon'; workspace.querySelector('#image-format').disabled = favicon; });
+    workspace.querySelector('[data-tool-download]').addEventListener('click', () => {
+      if (!resultBlob) return;
+      const link = document.createElement('a'); const url = URL.createObjectURL(resultBlob);
+      link.href = url; link.download = resultName; link.click(); setTimeout(() => URL.revokeObjectURL(url), 0);
+      status.textContent = 'Download iniciado.';
+    });
+    copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(output.value); status.textContent = 'Resultado copiado.'; } catch { status.textContent = 'Selecione e copie o resultado.'; } });
+    return;
+  }
   const input = document.querySelector('#tool-input');
   const output = document.querySelector('#tool-output');
   const status = workspace.querySelector('.tool-status');
