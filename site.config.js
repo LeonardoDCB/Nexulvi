@@ -172,7 +172,7 @@ module.exports = {
   // Descrições, identidades e status do catálogo original permanecem em aplicativos.html.
   apps: [
     { id: 'alongae', name: 'Alongaê', status: 'Em breve' },
-    { id: 'arqvello', name: 'ArqVello', status: 'Em breve' },
+    { id: 'arqvello', name: 'ArqVello', status: 'Google Play' },
     { id: 'coflira', name: 'Coflira', status: 'Em preparação' },
     { id: 'miauforia', name: 'Miauforia', status: 'Em desenvolvimento' },
     { id: 'sentinela', name: 'Sentinela', status: 'Em breve' }
