@@ -71,7 +71,20 @@ const artifacts = path.resolve(__dirname, '../test-results');
     }
     const secondaryContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await secondaryContext.newPage();
-    const pages = ['servicos.html', 'sobre.html', 'contato.html', 'privacidade.html', 'aplicativos.html', 'case-amanda-pet-sitter.html', 'conteudos.html', ...config.articles.map((article) => `${article.slug}.html`), ...config.services.map((s) => `${s.slug}.html`), ...config.apps.map((a) => `${a.id}.html`), 'en-US/index.html', 'en-US/alongae.html'];
+    await page.goto(new URL('ferramentas.html', base).href);
+    assert.equal(await page.locator('.tool-card:visible').count(), 4, 'O catálogo deve iniciar com as ferramentas disponíveis.');
+    assert.ok((await page.locator('.planned-tool-groups').innerText()).includes('Comparar textos'), 'A lista de ideias futuras deve estar visível no catálogo.');
+    await page.locator('#tool-search').fill('VALIDAR');
+    assert.equal(await page.locator('.tool-card:visible').count(), 2, 'A busca deve ignorar maiúsculas e localizar JSON/XML.');
+    await page.locator('[data-tool-filter="Texto"]').click();
+    assert.equal(await page.locator('.tool-card:visible').count(), 0, 'Categoria e busca devem ser combinadas.');
+    assert.equal(await page.locator('[data-tool-empty]').isVisible(), true, 'A busca vazia deve mostrar uma mensagem.');
+    await page.locator('#tool-search').fill('PALAVRAS');
+    assert.equal(await page.locator('.tool-card:visible').count(), 1, 'A busca deve ignorar caixa e encontrar sinônimos.');
+    await page.locator('[data-tool-filter="all"]').click();
+    await page.locator('#tool-search').fill('');
+    assert.equal(await page.locator('.tool-card:visible').count(), 4, 'Limpar os filtros deve restaurar o catálogo.');
+    const pages = ['ferramentas.html', 'servicos.html', 'sobre.html', 'contato.html', 'privacidade.html', 'aplicativos.html', 'case-amanda-pet-sitter.html', 'conteudos.html', ...config.articles.map((article) => `${article.slug}.html`), ...config.services.map((s) => `${s.slug}.html`), ...config.apps.map((a) => `${a.id}.html`), 'en-US/index.html', 'en-US/alongae.html'];
     const editorialPages = ['conteudos.html', ...config.articles.map((article) => `${article.slug}.html`)];
     for (const file of pages) {
       const errors = [];

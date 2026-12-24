@@ -28,6 +28,40 @@ Menu principal: **Início · Ferramentas grátis · Para empresas · Aplicativos
 
 ## Catálogo de ferramentas sugerido
 
+### Lista ampliada para expansão do catálogo
+
+Esta lista é um backlog de ideias, não uma promessa de implementação. A ordem combina utilidade recorrente, possibilidade de processamento local, esforço de manutenção e adequação ao site estático. A prioridade de procura é uma hipótese editorial; validar com Search Console e uso observado antes de investir em itens complexos.
+
+| Prioridade | Grupo | Ferramentas candidatas | Observações |
+|---|---|---|---|
+| P0 | Texto | Comparar textos; remover acentos; converter texto em slug; contador de palavras e caracteres; ordenar e remover linhas repetidas | Leves, locais e complementares às utilidades já publicadas. |
+| P0 | Dados e desenvolvedor | Codificar/decodificar URL e Base64; validar e formatar YAML; timestamp Unix ↔ data; gerador UUID; escapar HTML | Alto encaixe com JSON/XML e podem funcionar sem servidor. Mostrar limites e não executar entrada do usuário. |
+| P1 | Imagens | Redimensionar; comprimir JPG/PNG/WebP; converter formatos; criar favicon; imagem para PDF | Prévia local e limite de dimensões/tamanho. Verificar suporte real do navegador e qualidade antes de download. |
+| P1 | PDF | TXT/Markdown para PDF; PDF pesquisável para texto; unir, separar, girar e reordenar páginas | Começar por casos simples. PDF escaneado precisa de OCR; conversão fiel de Office é outro escopo. |
+| P1 | Uso diário | Gerador de QR Code; gerador de senha local; cálculo de porcentagem, regra de três e juros simples; conversor de unidades | Bons atalhos de recorrência. Não armazenar senha; avisar que QR deve ser testado antes de uso público. |
+| P2 | Tabelas | CSV para XLSX; XLSX para CSV; limpar duplicados; ordenar e filtrar colunas | Definir codificação, delimitador, fórmulas e tamanho máximo; avaliar bibliotecas e peso. |
+| P2 | Documentos | DOCX para TXT/HTML; extrair metadados; contar páginas/palavras | Limitar promessas de fidelidade. Suporte a formatos Office aumenta custo e dependências. |
+| P3 | Fiscal | Visualizador de XML NF-e; resumo e exportação dos campos para CSV; renderizador de DANFE baseado em XML autorizado | Exige versões de schema/leiaute, casos reais e revisão especializada. Não anunciar como emissão de nota fiscal. NFS-e fica fora até definir município e padrão. |
+| P3 | Ferramentas para empresas | Gerador de orçamento simples; calculadora de preço/hora; checklist de briefing de site | Pode conectar a ferramenta gratuita aos serviços Nexulvi; qualquer captura ou envio de dados precisa de aviso e consentimento adequados. |
+
+#### Fila recomendada
+
+1. Completar a categoria Texto com comparação de textos e geração de slug.
+2. Adicionar um pequeno grupo de codificação e depuração: URL/Base64, UUID e timestamp.
+3. Implementar redimensionamento/compressão de imagem e conversões simples, após medir tamanho de bibliotecas e memória no celular.
+4. Fazer TXT/Markdown para PDF e PDF textual para TXT; só depois avaliar unir/dividir PDF.
+5. Selecionar QR Code e calculadoras simples como ferramentas utilitárias de baixa manutenção.
+6. Adiar OCR, Office e fiscal até haver demanda observada e capacidade para manter formatos e dependências.
+
+#### Como o filtro deve crescer
+
+- A busca combina título, descrição, categoria e sinônimos; ignora maiúsculas/minúsculas e acentos.
+- Categorias iniciais: Texto e Dados. Quando houver itens reais, acrescentar Imagens, PDF, Planilhas, Utilidades e Fiscal conforme necessário.
+- Cada ferramenta deve ter metadados no catálogo (`categoria`, `palavras-chave`, `estado` e rota). Só ferramentas disponíveis aparecem como cartões clicáveis; itens planejados ficam em uma seção separada, sem parecer funcionalidade pronta.
+- Ordenar por relevância ou popularidade só depois de existir uma métrica confiável; por enquanto, manter ordem editorial estável.
+- Para listas muito grandes, considerar filtros combináveis, tags populares, ordenação A–Z e URL com parâmetros compartilháveis. Não persistir o conteúdo pesquisado no servidor.
+- Manter acessibilidade: rótulo visível no campo, estado selecionado anunciado, contagem em região de status, navegação por teclado e mensagem clara para zero resultados.
+
 ### Onda 1 — MVP, simples e útil em hospedagem estática
 
 - **TXT/Markdown/HTML para PDF** (geração local a partir de texto ou conteúdo digitado; definir claramente se o HTML é arquivo enviado ou texto colado).

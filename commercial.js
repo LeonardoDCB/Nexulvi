@@ -13,6 +13,38 @@
     try { localStorage.setItem('nexulvi-language', locale); } catch { /* Optional preference. */ }
     location.assign(`${basePath}${locale === 'pt-BR' ? 'aplicativos.html' : `${locale}/index.html`}`);
   });
+  const toolFilters = document.querySelector('[data-tool-filters]');
+  if (toolFilters) {
+    const search = toolFilters.querySelector('#tool-search');
+    const cards = [...document.querySelectorAll('.tool-card[data-tool-search]')];
+    const buttons = [...toolFilters.querySelectorAll('[data-tool-filter]')];
+    const results = toolFilters.querySelector('[data-tool-results]');
+    const empty = document.querySelector('[data-tool-empty]');
+    let category = 'all';
+    const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
+    function filterTools() {
+      const query = normalize(search.value);
+      let visible = 0;
+      for (const card of cards) {
+        const matches = (category === 'all' || card.dataset.toolCategory === category) && normalize(card.dataset.toolSearch).includes(query);
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      }
+      empty.hidden = visible !== 0;
+      results.textContent = `${visible} ${visible === 1 ? 'ferramenta encontrada' : 'ferramentas encontradas'}`;
+    }
+    search.addEventListener('input', filterTools);
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      category = button.dataset.toolFilter;
+      buttons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
+      });
+      filterTools();
+    }));
+    filterTools();
+  }
   let preference = null;
   try { preference = localStorage.getItem('nexulvi-theme'); } catch { /* Optional preference. */ }
   function setTheme(dark) {
