@@ -145,7 +145,8 @@ async function build() {
   fs.writeFileSync(path.join(output, '.nojekyll'), '');
   await Promise.all([
     ...['styles.css', 'apps.css', 'commercial.css'].map((file) => minify(file, 'css')),
-    ...['script.js', 'apps.js', 'commercial.js', 'language-picker.js', 'tools.js'].map((file) => minify(file, 'js'))
+    ...['script.js', 'apps.js', 'commercial.js', 'language-picker.js'].map((file) => minify(file, 'js')),
+    esbuild.build({ entryPoints: [path.join(root, 'tools.js')], outfile: path.join(output, 'tools.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife' })
   ]);
   console.log(`Build concluído em ${output}`);
 }

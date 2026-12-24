@@ -1,4 +1,6 @@
 'use strict';
+const yaml = require('js-yaml');
+const qrcode = require('qrcode-generator');
 
 (() => {
   const workspace = document.querySelector('[data-tool]');
@@ -74,6 +76,7 @@
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const encoder = new TextEncoder();
   const initialAction = new URLSearchParams(location.search).get('acao');
+  const qrPreview = workspace.querySelector('[data-qr-preview]');
   const actions = ['accent', 'slug', 'compare', 'url', 'base64', 'uuid', 'timestamp', 'html'];
   if (textAction && actions.includes(initialAction)) textAction.value = initialAction;
   if (devAction && actions.includes(initialAction)) devAction.value = initialAction;
@@ -100,6 +103,33 @@
   textAction?.addEventListener('change', updateOptions);
   devAction?.addEventListener('change', updateOptions);
   updateOptions();
+  const unitSets = {
+    length: { m: 1, km: 1000, cm: .01, mm: .001, mi: 1609.344, ft: .3048 },
+    mass: { kg: 1, g: .001, mg: .000001, lb: .45359237 },
+    volume: { L: 1, mL: .001, m3: 1000, gal: 3.785411784 }
+  };
+  function updateUnitOptions() {
+    const kind = workspace.querySelector('#unit-kind');
+    if (!kind) return;
+    const names = Object.keys(unitSets[kind.value] || { '°C': 1, '°F': 1, K: 1 });
+    for (const id of ['unit-from', 'unit-to']) {
+      const select = workspace.querySelector(`#${id}`); const old = select.value;
+      select.replaceChildren(...names.map((name) => { const option = document.createElement('option'); option.value = name; option.textContent = name; return option; }));
+      if (names.includes(old)) select.value = old;
+    }
+  }
+  function updateCalcFields() {
+    const container = workspace.querySelector('[data-calc-fields]');
+    if (!container) return;
+    const mode = workspace.querySelector('#calc-mode').value;
+    const fields = mode === 'percentage' ? [['calc-percent', 'Porcentagem (%)'], ['calc-base', 'Valor base']]
+      : mode === 'rule3' ? [['calc-a', 'A'], ['calc-b', 'B'], ['calc-c', 'C']]
+        : [['calc-capital', 'Capital'], ['calc-rate', 'Taxa por período (%)'], ['calc-time', 'Períodos']];
+    container.innerHTML = fields.map(([id, label]) => `<label for="${id}">${label}<input id="${id}" type="number" step="any"></label>`).join('');
+  }
+  workspace.querySelector('#calc-mode')?.addEventListener('change', updateCalcFields);
+  workspace.querySelector('#unit-kind')?.addEventListener('change', updateUnitOptions);
+  updateCalcFields(); updateUnitOptions();
   function compareLines(left, right) {
     const oldLines = left.split(/\r?\n/);
     const newLines = right.split(/\r?\n/);
@@ -130,6 +160,66 @@
   function process() {
     const source = input.value;
     const kind = workspace.dataset.tool;
+    if (kind === 'yaml') {
+      if (!source.trim()) throw new Error('Cole um documento YAML para validar.');
+      const value = yaml.load(source, { schema: yaml.JSON_SCHEMA, maxDepth: 50 });
+      outputExtension = 'yaml';
+      return yaml.dump(value, { indent: Number(workspace.querySelector('#yaml-indent').value), noRefs: true, lineWidth: -1, sortKeys: false, schema: yaml.JSON_SCHEMA });
+    }
+    if (kind === 'password') {
+      const length = Number(workspace.querySelector('#password-length').value);
+      if (!Number.isInteger(length) || length < 8 || length > 128) throw new Error('Escolha um tamanho inteiro entre 8 e 128.');
+      const groups = [
+        workspace.querySelector('#password-lower').checked ? 'abcdefghijkmnopqrstuvwxyz' : '',
+        workspace.querySelector('#password-upper').checked ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '',
+        workspace.querySelector('#password-digits').checked ? '23456789' : '',
+        workspace.querySelector('#password-symbols').checked ? '!@#$%&*+-=?_' : ''
+      ].filter(Boolean);
+      if (!groups.length) throw new Error('Selecione ao menos um conjunto de caracteres.');
+      const alphabet = groups.join('');
+      const randomIndex = (max) => {
+        const limit = Math.floor(0x100000000 / max) * max; const sample = new Uint32Array(1);
+        do { crypto.getRandomValues(sample); } while (sample[0] >= limit);
+        return sample[0] % max;
+      };
+      const result = groups.map((group) => group[randomIndex(group.length)]);
+      while (result.length < length) result.push(alphabet[randomIndex(alphabet.length)]);
+      for (let i = result.length - 1; i > 0; i -= 1) { const j = randomIndex(i + 1); [result[i], result[j]] = [result[j], result[i]]; }
+      outputExtension = 'txt';
+      return result.join('');
+    }
+    if (kind === 'calculator') {
+      const number = (id) => { const field = workspace.querySelector(`#${id}`); const value = Number(field.value); if (!field.value.trim() || !Number.isFinite(value)) throw new Error(`Informe um número válido em “${field.labels[0].textContent.trim()}”.`); return value; };
+      const mode = workspace.querySelector('#calc-mode').value;
+      let result;
+      if (mode === 'percentage') result = number('calc-base') * number('calc-percent') / 100;
+      else if (mode === 'rule3') { const a = number('calc-a'); if (a === 0) throw new Error('A não pode ser zero na regra de três.'); result = number('calc-b') * number('calc-c') / a; }
+      else { const capital = number('calc-capital'); const rate = number('calc-rate') / 100; const time = number('calc-time'); if (capital < 0 || time < 0 || rate < 0) throw new Error('Capital, taxa e períodos não podem ser negativos.'); result = capital * rate * time; return `Juros: ${result}\nMontante: ${capital + result}`; }
+      if (!Number.isFinite(result)) throw new Error('O resultado ultrapassou o limite numérico.');
+      return `Resultado: ${result}`;
+    }
+    if (kind === 'units') {
+      const valueField = workspace.querySelector('#unit-value'); const value = Number(valueField.value);
+      if (!valueField.value.trim() || !Number.isFinite(value)) throw new Error('Informe um valor numérico válido.');
+      const kind = workspace.querySelector('#unit-kind').value; const from = workspace.querySelector('#unit-from').value; const to = workspace.querySelector('#unit-to').value;
+      let result;
+      if (kind === 'temperature') {
+        const celsius = from === '°C' ? value : from === '°F' ? (value - 32) * 5 / 9 : value - 273.15;
+        if (celsius < -273.15) throw new Error('A temperatura não pode ficar abaixo do zero absoluto.');
+        result = to === '°C' ? celsius : to === '°F' ? celsius * 9 / 5 + 32 : celsius + 273.15;
+        if (to === 'K' && result < 0) throw new Error('A temperatura não pode ficar abaixo do zero absoluto.');
+      } else result = value * unitSets[kind][from] / unitSets[kind][to];
+      const decimals = Number(workspace.querySelector('#unit-decimals').value);
+      if (!Number.isInteger(decimals) || decimals < 0 || decimals > 8) throw new Error('Escolha de 0 a 8 casas decimais.');
+      return `${value} ${from} = ${result.toFixed(decimals)} ${to}`;
+    }
+    if (kind === 'qr' && !source.trim()) throw new Error('Digite um texto ou uma URL para gerar o QR Code.');
+    if (kind === 'qr' && source.length > 2000) throw new Error('O limite é de 2.000 caracteres para manter o QR legível.');
+    if (kind === 'qr' && /^https?:/i.test(source.trim())) {
+      let address;
+      try { address = new URL(source.trim()); } catch { throw new Error('Confira o endereço web informado.'); }
+      if (!['http:', 'https:'].includes(address.protocol) || !address.hostname || address.username || address.password) throw new Error('Informe um endereço HTTP ou HTTPS válido, sem credenciais embutidas.');
+    }
     if (kind === 'text') {
       const action = textAction.value;
       const lines = source.split(/\r?\n/);
@@ -216,18 +306,32 @@
 
   workspace.querySelector('[data-tool-run]').addEventListener('click', () => {
     try {
-      output.value = process();
+      if (workspace.dataset.tool === 'qr') {
+        const source = input.value.trim();
+        if (!source) throw new Error('Digite um texto ou uma URL para gerar o QR Code.');
+        if (source.length > 2000) throw new Error('O limite é de 2.000 caracteres para manter o QR legível.');
+        const qr = qrcode(0, 'M'); qr.addData(source, 'Byte'); qr.make();
+        const size = Number(workspace.querySelector('#qr-size').value); const modules = qr.getModuleCount(); const margin = 4;
+        const canvas = document.createElement('canvas'); canvas.width = size; canvas.height = size; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'QR Code gerado a partir do conteúdo informado');
+        const ctx = canvas.getContext('2d'); const cell = size / (modules + margin * 2); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size); ctx.fillStyle = '#000';
+        for (let row = 0; row < modules; row += 1) for (let col = 0; col < modules; col += 1) if (qr.isDark(row, col)) ctx.fillRect(Math.floor((col + margin) * cell), Math.floor((row + margin) * cell), Math.ceil(cell), Math.ceil(cell));
+        qrPreview.replaceChildren(canvas); qrPreview.hidden = false; output.value = `QR Code PNG (${size} × ${size} px)`; outputExtension = 'png';
+      } else {
+        qrPreview?.setAttribute('hidden', '');
+        output.value = process();
+      }
       status.textContent = 'Pronto. O conteúdo foi processado somente nesta página.';
       copyButton.disabled = false;
       downloadButton.disabled = false;
     } catch (error) {
       output.value = '';
+      if (qrPreview) { qrPreview.replaceChildren(); qrPreview.hidden = true; }
       status.textContent = error instanceof SyntaxError ? `Confira a sintaxe perto do erro: ${error.message}` : error.message;
       copyButton.disabled = true;
       downloadButton.disabled = true;
     }
   });
-  const clearResult = () => { output.value = ''; status.textContent = ''; copyButton.disabled = true; downloadButton.disabled = true; };
+  const clearResult = () => { output.value = ''; status.textContent = ''; copyButton.disabled = true; downloadButton.disabled = true; if (qrPreview) { qrPreview.replaceChildren(); qrPreview.hidden = true; } };
   input.addEventListener('input', clearResult);
   compareInput?.addEventListener('input', clearResult);
   copyButton.addEventListener('click', async () => {
@@ -235,6 +339,11 @@
     catch { status.textContent = 'Não foi possível copiar automaticamente. Selecione e copie o resultado.'; }
   });
   downloadButton.addEventListener('click', () => {
+    if (workspace.dataset.tool === 'qr') {
+      const canvas = qrPreview.querySelector('canvas');
+      if (!canvas) return;
+      const link = document.createElement('a'); link.href = canvas.toDataURL('image/png'); link.download = 'qrcode.png'; link.click(); status.textContent = 'Download do QR Code iniciado.'; return;
+    }
     const blob = new Blob([output.value], { type: outputExtension === 'json' || outputExtension === 'xml' ? 'application/' + outputExtension : 'text/plain;charset=utf-8' });
     const link = document.createElement('a');
     const objectUrl = URL.createObjectURL(blob);
