@@ -108,6 +108,20 @@ test('sitemap só lista páginas existentes e indexáveis', () => {
   assert.match(read('404.html'), /content="noindex"/);
 });
 
+test('ferramentas PDF são publicadas com limites, privacidade e dependências locais', () => {
+  for (const route of ['texto-para-pdf.html', 'pdf-para-texto.html']) {
+    const html = read(route);
+    assert.match(html, /data-pdf-tool=/);
+    assert.match(html, /src="pdf-(?:generate|extract)\.js"/);
+    assert.match(read('sitemap.xml'), new RegExp(`${siteUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${route}`));
+  }
+  assert.ok(fs.statSync(path.join(dist, 'pdf-generate.js')).size > 10000);
+  assert.ok(fs.statSync(path.join(dist, 'pdf-extract.js')).size > 10000);
+  assert.ok(fs.statSync(path.join(dist, 'pdf.worker.mjs')).size > 100000);
+  assert.match(read('privacidade.html'), /PDF escaneado sem camada de texto não é convertido porque não há OCR/);
+  assert.match(read('ferramentas.html'), /PDF pesquisável para texto/);
+});
+
 test('estudo de caso usa schema Article com URL canônica e imagem autorizada', () => {
   const html = read('case-amanda-pet-sitter.html');
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];

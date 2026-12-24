@@ -65,7 +65,7 @@ A nova área comercial é em **português brasileiro**. Os 16 idiomas do catálo
 
 ### Ferramentas grátis
 
-O build gera `ferramentas.html` e páginas para utilidades de texto, JSON, XML e CSV/JSON. `tools.js` executa essas operações no navegador, sem upload ou persistência do conteúdo. PDF e imagem aparecem no plano de evolução, mas só devem ser anunciados quando as dependências e os fluxos estiverem integrados e validados. As páginas novas são brasileiras e não alteram os catálogos localizados dos aplicativos.
+O build gera `ferramentas.html` e páginas para texto, dados, imagem e PDF. `tools.js` executa as utilidades gerais no navegador. Os conversores PDF usam jsPDF 4.2.1 (MIT) e PDF.js 6.5.438 (Apache-2.0), com bundles e worker locais carregados somente nas páginas correspondentes. Texto/TXT/Markdown para PDF aceita até 1 MB e 100 páginas; PDF pesquisável para TXT aceita até 20 MB e 100 páginas. PDF escaneado sem camada de texto exige OCR, que não está disponível. Arquivos e conteúdo não são enviados nem persistidos pela ferramenta.
 
 ## Testes de navegador
 
@@ -74,6 +74,7 @@ Com o preview em execução, em outro terminal:
 ```powershell
 npx playwright install chromium
 npm run test:browser
+npm run test:pdf-browser
 ```
 
 Ou use um Chrome instalado, sem baixar outro navegador:

@@ -69,6 +69,9 @@ async function build() {
     recursive: true,
     filter: (source) => !source.split(path.sep).includes('vendor')
   });
+  fs.copyFileSync(path.join(root, 'node_modules/pdfjs-dist/build/pdf.worker.mjs'), path.join(output, 'pdf.worker.mjs'));
+  fs.copyFileSync(path.join(root, 'scripts/pdf-generate.js'), path.join(output, 'pdf-generate.js'));
+  fs.copyFileSync(path.join(root, 'scripts/pdf-extract.js'), path.join(output, 'pdf-extract.js'));
   const localized = path.join(root, 'localized');
   if (!fs.existsSync(localized)) throw new Error('Traduções não geradas. Execute node scripts/generate-locales.js antes do build.');
   const manifestPath = path.join(localized, 'manifest.json');
@@ -146,7 +149,9 @@ async function build() {
   await Promise.all([
     ...['styles.css', 'apps.css', 'commercial.css'].map((file) => minify(file, 'css')),
     ...['script.js', 'apps.js', 'commercial.js', 'language-picker.js'].map((file) => minify(file, 'js')),
-    esbuild.build({ entryPoints: [path.join(root, 'tools.js')], outfile: path.join(output, 'tools.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife' })
+    esbuild.build({ entryPoints: [path.join(root, 'tools.js')], outfile: path.join(output, 'tools.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife' }),
+    esbuild.build({ entryPoints: [path.join(root, 'scripts/pdf-generate.js')], outfile: path.join(output, 'pdf-generate.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife' }),
+    esbuild.build({ entryPoints: [path.join(root, 'scripts/pdf-extract.js')], outfile: path.join(output, 'pdf-extract.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife', platform: 'browser' })
   ]);
   console.log(`Build concluído em ${output}`);
 }
