@@ -15,7 +15,7 @@ const publicFiles = [
   '404.html', 'alongae.html', 'apps.css', 'apps.js', 'arqvello.html', 'coflira.html',
   'favicon.svg', 'index.html', 'language-picker.js', 'miauforia.html', 'privacidade-alongae.html',
   'privacidade-miauforia.html', 'privacidade-sentinela.html', 'robots.txt', 'script.js',
-  'sentinela.html', 'site.webmanifest', 'sitemap.xml', 'styles.css',
+  'sentinela.html', 'site.webmanifest', 'sitemap.xml', 'styles.css', 'tools.js',
   'aplicativos.html', 'commercial.css', 'commercial.js'
 ];
 const localizedPages = [
@@ -145,7 +145,7 @@ async function build() {
   fs.writeFileSync(path.join(output, '.nojekyll'), '');
   await Promise.all([
     ...['styles.css', 'apps.css', 'commercial.css'].map((file) => minify(file, 'css')),
-    ...['script.js', 'apps.js', 'commercial.js', 'language-picker.js'].map((file) => minify(file, 'js'))
+    ...['script.js', 'apps.js', 'commercial.js', 'language-picker.js', 'tools.js'].map((file) => minify(file, 'js'))
   ]);
   console.log(`Build concluído em ${output}`);
 }

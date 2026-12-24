@@ -63,6 +63,10 @@ Para atualizar um aplicativo, ajuste seu card em `aplicativos.html`, os dados de
 
 A nova área comercial é em **português brasileiro**. Os 16 idiomas do catálogo original continuam disponíveis, sem apresentar texto comercial em português como se fosse uma tradução. O seletor “Aplicativos em outros idiomas” leva ao catálogo correspondente. A volta ao português retorna a `aplicativos.html`; há um link do catálogo para a home comercial.
 
+### Ferramentas grátis
+
+O build gera `ferramentas.html` e páginas para utilidades de texto, JSON, XML e CSV/JSON. `tools.js` executa essas operações no navegador, sem upload ou persistência do conteúdo. PDF e imagem aparecem no plano de evolução, mas só devem ser anunciados quando as dependências e os fluxos estiverem integrados e validados. As páginas novas são brasileiras e não alteram os catálogos localizados dos aplicativos.
+
 ## Testes de navegador
 
 Com o preview em execução, em outro terminal:

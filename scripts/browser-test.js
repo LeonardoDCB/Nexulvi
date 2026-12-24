@@ -64,8 +64,8 @@ const artifacts = path.resolve(__dirname, '../test-results');
         assert.equal(await page.getAttribute('#menu-toggle', 'aria-expanded'), 'true');
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.closest('#mobile-nav')?.id), 'mobile-nav');
-        await Promise.all([page.waitForURL('**/servicos.html'), page.keyboard.press('Enter')]);
-        assert.ok(page.url().endsWith('/servicos.html'));
+        await Promise.all([page.waitForURL('**/ferramentas.html'), page.keyboard.press('Enter')]);
+        assert.ok(page.url().endsWith('/ferramentas.html'));
       }
       await context.close();
     }
