@@ -42,7 +42,8 @@ test('cinco aplicativos preservados e conteúdo pré-renderizado em todos os idi
       assert.match(html, /<h1\b/);
       assert.ok(!/data-copy="[^"]+">\s*<\//.test(html), `${prefix}${app.id}`);
       if (app.id === 'arqvello') {
-        assert.ok(html.includes('href="https://play.google.com/store/apps/details?id=com.arqvello.app&amp;hl=pt_BR"'), `${prefix}${app.id}: link do Google Play ausente`);
+        const storeLocale = prefix ? prefix.slice(0, -1).replace('-', '_') : 'pt_BR';
+        assert.ok(html.includes(`href="https://play.google.com/store/apps/details?id=com.arqvello.app&amp;hl=${storeLocale}"`), `${prefix}${app.id}: link do Google Play ausente ou idioma incorreto`);
         assert.match(html, /operatingSystem":"Android"/, `${prefix}${app.id}: plataforma publicada incorreta`);
       } else {
         assert.ok(!/href="https:\/\/play.google.com/.test(html), 'Não inventar publicação.');
