@@ -75,7 +75,7 @@ const artifacts = path.resolve(__dirname, '../test-results');
     const secondaryContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await secondaryContext.newPage();
     await page.goto(new URL('ferramentas.html', base).href);
-    assert.equal(await page.locator('.tool-card:visible').count(), 29, 'O catálogo deve incluir as ferramentas de PDF, imagem, planilha, documento, NF-e e negócios.');
+    assert.equal(await page.locator('.tool-card:visible').count(), 31, 'O catálogo deve incluir as ferramentas de PDF, imagem, planilha, documento, NF-e e negócios.');
     await page.locator('#tool-search').fill('VALIDAR');
     assert.equal(await page.locator('.tool-card:visible').count(), 3, 'A busca deve ignorar maiúsculas e localizar JSON, XML e YAML.');
     await page.locator('[data-tool-filter="Texto"]').click();
@@ -85,7 +85,7 @@ const artifacts = path.resolve(__dirname, '../test-results');
     assert.equal(await page.locator('.tool-card:visible').count(), 1, 'A busca deve ignorar caixa e encontrar sinônimos.');
     await page.locator('[data-tool-filter="all"]').click();
     await page.locator('#tool-search').fill('');
-    assert.equal(await page.locator('.tool-card:visible').count(), 29, 'Limpar os filtros deve restaurar o catálogo.');
+    assert.equal(await page.locator('.tool-card:visible').count(), 31, 'Limpar os filtros deve restaurar o catálogo.');
     await page.locator('[data-tool-filter="Imagens"]').click();
     assert.equal(await page.locator('.tool-card:visible').count(), 4, 'O filtro Imagens deve mostrar as quatro ferramentas novas.');
     assert.equal((await page.locator('.tool-card:visible a').allTextContents()).some((item) => item.includes('favicon')), true);
@@ -314,7 +314,7 @@ const artifacts = path.resolve(__dirname, '../test-results');
     await page.waitForFunction(() => !document.querySelector('#pdf-extract').disabled);
     assert.match(await page.locator('#pdf-status').textContent(), /assinatura do arquivo não é válida/);
 
-    const pages = ['ferramentas.html', 'imagens.html', 'texto-para-pdf.html', 'pdf-para-texto.html', 'preco-por-hora.html', 'briefing-de-projeto.html', 'orcamento-inicial.html', 'servicos.html', 'sobre.html', 'contato.html', 'privacidade.html', 'aplicativos.html', 'case-amanda-pet-sitter.html', 'conteudos.html', ...config.articles.map((article) => `${article.slug}.html`), ...config.services.map((s) => `${s.slug}.html`), ...config.apps.map((a) => `${a.id}.html`), 'en-US/index.html', 'en-US/alongae.html', 'utilidades-de-texto.html', 'utilidades-dev.html', 'json-formatar.html', 'xml-formatar.html', 'csv-json.html'];
+    const pages = ['ferramentas.html', 'imagens.html', 'texto-para-pdf.html', 'pdf-para-texto.html', 'imagens-para-pdf.html', 'editar-pdf.html', 'preco-por-hora.html', 'briefing-de-projeto.html', 'orcamento-inicial.html', 'servicos.html', 'sobre.html', 'contato.html', 'privacidade.html', 'aplicativos.html', 'case-amanda-pet-sitter.html', 'conteudos.html', ...config.articles.map((article) => `${article.slug}.html`), ...config.services.map((s) => `${s.slug}.html`), ...config.apps.map((a) => `${a.id}.html`), 'en-US/index.html', 'en-US/alongae.html', 'utilidades-de-texto.html', 'utilidades-dev.html', 'json-formatar.html', 'xml-formatar.html', 'csv-json.html'];
     const editorialPages = ['conteudos.html', ...config.articles.map((article) => `${article.slug}.html`)];
     for (const file of pages) {
       const errors = [];

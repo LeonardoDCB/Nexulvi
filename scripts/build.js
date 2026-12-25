@@ -72,6 +72,8 @@ async function build() {
   fs.copyFileSync(path.join(root, 'node_modules/pdfjs-dist/build/pdf.worker.mjs'), path.join(output, 'pdf.worker.mjs'));
   fs.copyFileSync(path.join(root, 'scripts/pdf-generate.js'), path.join(output, 'pdf-generate.js'));
   fs.copyFileSync(path.join(root, 'scripts/pdf-extract.js'), path.join(output, 'pdf-extract.js'));
+  fs.copyFileSync(path.join(root, 'scripts/pdf-create-from-images.js'), path.join(output, 'pdf-create-from-images.js'));
+  fs.copyFileSync(path.join(root, 'scripts/pdf-manipulate.js'), path.join(output, 'pdf-manipulate.js'));
   fs.copyFileSync(path.join(root, 'scripts/spreadsheet.js'), path.join(output, 'spreadsheet.js'));
   fs.copyFileSync(path.join(root, 'scripts/docx-convert.js'), path.join(output, 'docx-convert.js'));
   const localized = path.join(root, 'localized');
@@ -155,7 +157,9 @@ async function build() {
     esbuild.build({ entryPoints: [path.join(root, 'scripts/pdf-generate.js')], outfile: path.join(output, 'pdf-generate.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife' }),
     esbuild.build({ entryPoints: [path.join(root, 'scripts/pdf-extract.js')], outfile: path.join(output, 'pdf-extract.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife', platform: 'browser' }),
     esbuild.build({ entryPoints: [path.join(root, 'scripts/spreadsheet.js')], outfile: path.join(output, 'spreadsheet.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife', platform: 'browser' }),
-    esbuild.build({ entryPoints: [path.join(root, 'scripts/docx-convert.js')], outfile: path.join(output, 'docx-convert.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife', platform: 'browser' })
+    esbuild.build({ entryPoints: [path.join(root, 'scripts/docx-convert.js')], outfile: path.join(output, 'docx-convert.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife', platform: 'browser' }),
+    esbuild.build({ entryPoints: [path.join(root, 'scripts/pdf-create-from-images.js')], outfile: path.join(output, 'pdf-create-from-images.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife', platform: 'browser' }),
+    esbuild.build({ entryPoints: [path.join(root, 'scripts/pdf-manipulate.js')], outfile: path.join(output, 'pdf-manipulate.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife', platform: 'browser' })
   ]);
   console.log(`Build concluído em ${output}`);
 }

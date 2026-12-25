@@ -568,6 +568,7 @@
 .tool-workspace-heading h2 { margin: .3rem 0; font-size: clamp(1.7rem, 3vw, 2.4rem); }
 .local-badge { flex: 0 0 auto; padding: .55rem .75rem; border: 1px solid var(--line, #d7ddd7); border-radius: 999px; font-size: .8rem; }
 .tool-workspace > label, .tool-options > label { display: block; margin: 1rem 0 .5rem; font-weight: 650; }
+.tool-workspace > label > select, .tool-workspace > label > input:not([type="file"]) { display: block; width: 100%; max-width: 100%; min-height: 2.75rem; margin-top: .45rem; padding: .55rem .65rem; border: 1px solid var(--line, #cbd2cc); border-radius: .65rem; background: var(--surface, #fff); color: inherit; font: inherit; }
 .tool-workspace textarea, .tool-options select { width: 100%; border: 1px solid var(--line, #cbd2cc); border-radius: .65rem; background: var(--surface, #fff); color: inherit; font: 500 .95rem/1.55 var(--font-mono, monospace); }
 .tool-workspace textarea { min-height: 12rem; padding: .9rem; resize: vertical; }
 .tool-workspace textarea:focus, .tool-options select:focus { outline: 3px solid color-mix(in srgb, var(--accent, #607e62) 35%, transparent); outline-offset: 2px; }

@@ -120,6 +120,16 @@ test('ferramentas PDF são publicadas com limites, privacidade e dependências l
   assert.ok(fs.statSync(path.join(dist, 'pdf.worker.mjs')).size > 100000);
   assert.match(read('privacidade.html'), /PDF escaneado sem camada de texto não é convertido porque não há OCR/);
   assert.match(read('ferramentas.html'), /PDF pesquisável para texto/);
+  for (const route of ['imagens-para-pdf.html', 'editar-pdf.html']) {
+    const html = read(route);
+    assert.match(html, /data-image-pdf-tool|data-pdf-edit-tool/);
+    assert.match(read('sitemap.xml'), new RegExp(`${siteUrl.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}${route}`));
+    assert.match(read('ferramentas.html'), new RegExp(route));
+  }
+  assert.ok(fs.statSync(path.join(dist, 'pdf-create-from-images.js')).size > 10000);
+  assert.ok(fs.statSync(path.join(dist, 'pdf-manipulate.js')).size > 100000);
+  assert.match(read('privacidade.html'), /40 megapixels no total/);
+  assert.match(read('editar-pdf.html'), /protegidos por senha ou corrompidos/);
 });
 
 test('ferramentas de negócio são catalogadas, locais e têm premissas explícitas', () => {
