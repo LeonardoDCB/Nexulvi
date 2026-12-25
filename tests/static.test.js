@@ -122,6 +122,22 @@ test('ferramentas PDF são publicadas com limites, privacidade e dependências l
   assert.match(read('ferramentas.html'), /PDF pesquisável para texto/);
 });
 
+test('ferramentas de negócio são catalogadas, locais e têm premissas explícitas', () => {
+  for (const route of ['preco-por-hora.html', 'briefing-de-projeto.html', 'orcamento-inicial.html']) {
+    const html = read(route);
+    assert.match(html, /data-business-tool=/);
+    assert.match(html, /business-tools\.js/);
+    assert.match(read('sitemap.xml'), new RegExp(`${siteUrl.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}${route}`));
+    assert.match(read('ferramentas.html'), new RegExp(route));
+  }
+  assert.match(read('preco-por-hora.html'), /custos mensais.*remuneração desejada.*horas faturáveis/s);
+  assert.match(read('preco-por-hora.html'), /não é orientação contábil ou fiscal/i);
+  assert.match(read('briefing-de-projeto.html'), /nada é salvo ou enviado automaticamente/i);
+  assert.match(read('briefing-de-projeto.html'), /Copiar resumo/);
+  assert.match(read('orcamento-inicial.html'), /sem caráter vinculante/i);
+  assert.match(read('privacidade.html'), /briefing permanece somente na memória da página/i);
+});
+
 test('leitor local de NF-e declara suporte, privacidade, limites e catálogo', () => {
   const html = read('nf-e-xml.html');
   assert.match(html, /data-nfe-reader/);

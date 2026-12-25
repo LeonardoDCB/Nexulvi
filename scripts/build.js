@@ -13,7 +13,7 @@ const output = process.env.BUILD_OUTPUT ? path.resolve(process.env.BUILD_OUTPUT)
 if (output === root || !path.relative(root, output) || path.relative(root, output).startsWith('..') || path.isAbsolute(path.relative(root, output))) throw new Error('BUILD_OUTPUT precisa apontar para uma pasta de build dentro do projeto.');
 const publicFiles = [
   '404.html', 'alongae.html', 'apps.css', 'apps.js', 'arqvello.html', 'coflira.html',
-  'favicon.svg', 'index.html', 'language-picker.js', 'miauforia.html', 'nfe-reader.js', 'privacidade-alongae.html',
+  'favicon.svg', 'index.html', 'language-picker.js', 'miauforia.html', 'nfe-reader.js', 'business-tools.js', 'privacidade-alongae.html',
   'privacidade-miauforia.html', 'privacidade-sentinela.html', 'robots.txt', 'script.js',
   'sentinela.html', 'site.webmanifest', 'sitemap.xml', 'styles.css', 'tools.js',
   'aplicativos.html', 'commercial.css', 'commercial.js'
@@ -150,7 +150,7 @@ async function build() {
   fs.writeFileSync(path.join(output, '.nojekyll'), '');
   await Promise.all([
     ...['styles.css', 'apps.css', 'commercial.css'].map((file) => minify(file, 'css')),
-    ...['script.js', 'apps.js', 'commercial.js', 'language-picker.js'].map((file) => minify(file, 'js')),
+    ...['script.js', 'apps.js', 'commercial.js', 'language-picker.js', 'business-tools.js'].map((file) => minify(file, 'js')),
     esbuild.build({ entryPoints: [path.join(root, 'tools.js')], outfile: path.join(output, 'tools.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife' }),
     esbuild.build({ entryPoints: [path.join(root, 'scripts/pdf-generate.js')], outfile: path.join(output, 'pdf-generate.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife' }),
     esbuild.build({ entryPoints: [path.join(root, 'scripts/pdf-extract.js')], outfile: path.join(output, 'pdf-extract.js'), bundle: true, minify: true, legalComments: 'inline', target: 'es2020', format: 'iife', platform: 'browser' }),

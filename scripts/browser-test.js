@@ -75,7 +75,7 @@ const artifacts = path.resolve(__dirname, '../test-results');
     const secondaryContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await secondaryContext.newPage();
     await page.goto(new URL('ferramentas.html', base).href);
-    assert.equal(await page.locator('.tool-card:visible').count(), 26, 'O catálogo deve incluir as ferramentas de PDF, imagem, planilha, documento e NF-e.');
+    assert.equal(await page.locator('.tool-card:visible').count(), 29, 'O catálogo deve incluir as ferramentas de PDF, imagem, planilha, documento, NF-e e negócios.');
     await page.locator('#tool-search').fill('VALIDAR');
     assert.equal(await page.locator('.tool-card:visible').count(), 3, 'A busca deve ignorar maiúsculas e localizar JSON, XML e YAML.');
     await page.locator('[data-tool-filter="Texto"]').click();
@@ -85,11 +85,33 @@ const artifacts = path.resolve(__dirname, '../test-results');
     assert.equal(await page.locator('.tool-card:visible').count(), 1, 'A busca deve ignorar caixa e encontrar sinônimos.');
     await page.locator('[data-tool-filter="all"]').click();
     await page.locator('#tool-search').fill('');
-    assert.equal(await page.locator('.tool-card:visible').count(), 26, 'Limpar os filtros deve restaurar o catálogo.');
+    assert.equal(await page.locator('.tool-card:visible').count(), 29, 'Limpar os filtros deve restaurar o catálogo.');
     await page.locator('[data-tool-filter="Imagens"]').click();
     assert.equal(await page.locator('.tool-card:visible').count(), 4, 'O filtro Imagens deve mostrar as quatro ferramentas novas.');
     assert.equal((await page.locator('.tool-card:visible a').allTextContents()).some((item) => item.includes('favicon')), true);
     await page.locator('[data-tool-filter="all"]').click();
+    await page.goto(new URL('preco-por-hora.html', base).href);
+    assert.match(await page.locator('#hourly-result').textContent(), /R\$\s*117,19/);
+    await page.locator('#hourly-margin').fill('100');
+    assert.match(await page.locator('#hourly-result').textContent(), /margem deve/);
+    await page.locator('#hourly-margin').fill('20');
+    assert.match(await page.locator('#hourly-result').textContent(), /117,19/);
+    await page.goto(new URL('briefing-de-projeto.html', base).href);
+    await page.locator('#briefing-name').fill('Projeto teste');
+    assert.match(await page.locator('#briefing-summary').inputValue(), /Projeto teste/);
+    const briefingDownloadPromise = page.waitForEvent('download');
+    await page.locator('#briefing-download').click();
+    assert.equal((await briefingDownloadPromise).suggestedFilename(), 'briefing-nexulvi.txt');
+    await page.goto(new URL('orcamento-inicial.html', base).href);
+    assert.match(await page.locator('#estimate-total').textContent(), /3\.000,00/);
+    await page.locator('.estimate-unit').first().fill('-1');
+    assert.match(await page.locator('#estimate-total').textContent(), /valores não podem ser negativos/);
+    await page.locator('.estimate-unit').first().fill('600');
+    await page.locator('#estimate-add').click();
+    assert.equal(await page.locator('.estimate-row').count(), 3);
+    const estimateDownloadPromise = page.waitForEvent('download');
+    await page.locator('#estimate-download').click();
+    assert.equal((await estimateDownloadPromise).suggestedFilename(), 'estimativa-nexulvi.txt');
     await page.goto(new URL('nf-e-xml.html', base).href);
     const nfeXml = `<NFe xmlns="http://www.portalfiscal.inf.br/nfe"><infNFe Id="NFe35241212345678000195550010000000011000000010" versao="4.00"><ide><mod>55</mod><dhEmi>2024-12-24T10:00:00-03:00</dhEmi></ide><emit><CNPJ>12345678000195</CNPJ><xNome>Empresa Árvore</xNome></emit><dest><CPF>12345678901</CPF><xNome>Cliente</xNome></dest><det nItem="1"><prod><cProd>A1</cProd><xProd>Café</xProd><qCom>2.0000</qCom><uCom>UN</uCom><vUnCom>4.50</vUnCom><vProd>9.00</vProd></prod></det><total><ICMSTot><vProd>9.00</vProd><vNF>9.00</vNF></ICMSTot></total></infNFe></NFe>`;
     await page.locator('#nfe-file').setInputFiles({ name: 'nfe.xml', mimeType: 'application/xml', buffer: Buffer.from(nfeXml) });
@@ -292,7 +314,7 @@ const artifacts = path.resolve(__dirname, '../test-results');
     await page.waitForFunction(() => !document.querySelector('#pdf-extract').disabled);
     assert.match(await page.locator('#pdf-status').textContent(), /assinatura do arquivo não é válida/);
 
-    const pages = ['ferramentas.html', 'imagens.html', 'texto-para-pdf.html', 'pdf-para-texto.html', 'servicos.html', 'sobre.html', 'contato.html', 'privacidade.html', 'aplicativos.html', 'case-amanda-pet-sitter.html', 'conteudos.html', ...config.articles.map((article) => `${article.slug}.html`), ...config.services.map((s) => `${s.slug}.html`), ...config.apps.map((a) => `${a.id}.html`), 'en-US/index.html', 'en-US/alongae.html', 'utilidades-de-texto.html', 'utilidades-dev.html', 'json-formatar.html', 'xml-formatar.html', 'csv-json.html'];
+    const pages = ['ferramentas.html', 'imagens.html', 'texto-para-pdf.html', 'pdf-para-texto.html', 'preco-por-hora.html', 'briefing-de-projeto.html', 'orcamento-inicial.html', 'servicos.html', 'sobre.html', 'contato.html', 'privacidade.html', 'aplicativos.html', 'case-amanda-pet-sitter.html', 'conteudos.html', ...config.articles.map((article) => `${article.slug}.html`), ...config.services.map((s) => `${s.slug}.html`), ...config.apps.map((a) => `${a.id}.html`), 'en-US/index.html', 'en-US/alongae.html', 'utilidades-de-texto.html', 'utilidades-dev.html', 'json-formatar.html', 'xml-formatar.html', 'csv-json.html'];
     const editorialPages = ['conteudos.html', ...config.articles.map((article) => `${article.slug}.html`)];
     for (const file of pages) {
       const errors = [];
@@ -322,7 +344,7 @@ const artifacts = path.resolve(__dirname, '../test-results');
         assert.equal(await page.locator('.case-shot img').count(), 2);
         for (const image of await page.locator('.case-shot img').all()) await image.evaluate((element) => element.decode());
       }
-      if (['aplicativos.html', 'planilhas.html', 'docx-para-texto.html'].includes(file) || config.apps.some((app) => file === `${app.id}.html`)) {
+      if (['aplicativos.html', 'planilhas.html', 'docx-para-texto.html', 'preco-por-hora.html', 'briefing-de-projeto.html', 'orcamento-inicial.html'].includes(file) || config.apps.some((app) => file === `${app.id}.html`)) {
         const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
         if (audit.violations.length) failures.push({ file, violations: audit.violations });
       }
@@ -353,7 +375,7 @@ const artifacts = path.resolve(__dirname, '../test-results');
     assert.equal(new URL(page.url()).pathname, new URL(base).pathname);
     const noJs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const staticPage = await noJs.newPage();
-    for (const file of ['', 'criacao-de-sites.html', 'case-amanda-pet-sitter.html', 'conteudos.html', ...config.articles.map((article) => `${article.slug}.html`), 'alongae.html', 'en-US/alongae.html']) {
+    for (const file of ['', 'criacao-de-sites.html', 'preco-por-hora.html', 'briefing-de-projeto.html', 'orcamento-inicial.html', 'case-amanda-pet-sitter.html', 'conteudos.html', ...config.articles.map((article) => `${article.slug}.html`), 'alongae.html', 'en-US/alongae.html']) {
       await staticPage.goto(new URL(file, base).href);
       assert.equal(await staticPage.locator('h1').count(), 1);
       if (file.includes('alongae')) assert.ok((await staticPage.locator('[data-copy="lead"]').textContent()).length > 30);
