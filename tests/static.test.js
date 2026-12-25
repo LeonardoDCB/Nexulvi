@@ -122,6 +122,21 @@ test('ferramentas PDF são publicadas com limites, privacidade e dependências l
   assert.match(read('ferramentas.html'), /PDF pesquisável para texto/);
 });
 
+test('leitor local de NF-e declara suporte, privacidade, limites e catálogo', () => {
+  const html = read('nf-e-xml.html');
+  assert.match(html, /data-nfe-reader/);
+  assert.match(html, /modelo 55 no navegador/);
+  assert.match(html, /010i v1\.02/);
+  assert.match(html, /Não valida XSD/);
+  assert.match(html, /docZip/);
+  assert.match(html, /não emite NF-e/i);
+  assert.match(html, /src="nfe-reader\.js"/);
+  assert.match(read('ferramentas.html'), /Leitor local de XML de NF-e/);
+  assert.match(read('privacidade.html'), /leitor local de NF-e aceita XML modelo 55/);
+  assert.match(read('sitemap.xml'), /nf-e-xml\.html/);
+  assert.match(fs.readFileSync(path.join(dist, 'nfe-reader.js'), 'utf8'), /DOCTYPE\|ENTITY/);
+});
+
 test('ferramentas de planilhas e DOCX usam dependências locais e declaram limites', () => {
   const build = fs.readFileSync(path.join(root, 'scripts/build.js'), 'utf8');
   const commercial = fs.readFileSync(path.join(root, 'scripts/commercial.js'), 'utf8');

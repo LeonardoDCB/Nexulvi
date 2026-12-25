@@ -13,7 +13,7 @@ const output = process.env.BUILD_OUTPUT ? path.resolve(process.env.BUILD_OUTPUT)
 if (output === root || !path.relative(root, output) || path.relative(root, output).startsWith('..') || path.isAbsolute(path.relative(root, output))) throw new Error('BUILD_OUTPUT precisa apontar para uma pasta de build dentro do projeto.');
 const publicFiles = [
   '404.html', 'alongae.html', 'apps.css', 'apps.js', 'arqvello.html', 'coflira.html',
-  'favicon.svg', 'index.html', 'language-picker.js', 'miauforia.html', 'privacidade-alongae.html',
+  'favicon.svg', 'index.html', 'language-picker.js', 'miauforia.html', 'nfe-reader.js', 'privacidade-alongae.html',
   'privacidade-miauforia.html', 'privacidade-sentinela.html', 'robots.txt', 'script.js',
   'sentinela.html', 'site.webmanifest', 'sitemap.xml', 'styles.css', 'tools.js',
   'aplicativos.html', 'commercial.css', 'commercial.js'
